@@ -8,3 +8,7 @@ mot `docs/mockup/index.html` og skriver PASS/FAIL per sjekk.
 ```
 node docs/mockup/checks/run.cjs [mappe-for-skjermbilder]
 ```
+
+`round4.cjs` dekker v1.5 etter brukerens manual og enhetsmålinger (kjøretid med TIMER1, telleren på låseskjerm og klokke,
+målt STATUS-format, auto-STATUS, nummer med 7 sifre, to-sifret temperaturalarm, feilsøking, layout i 8 språk).
+Alle runder bruker en fast klokke (søndag 8. november 2026 kl. 10:19, Europe/Oslo) slik at dato-avhengige sjekker er stabile.

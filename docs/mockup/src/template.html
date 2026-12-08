@@ -245,6 +245,20 @@ details[open] summary{margin-bottom:8px}
 .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;font-size:13.5px}
 .legend div{background:var(--surface-2);border-radius:10px;padding:10px 12px}
 .legend b{display:block;font-family:var(--display);font-weight:600;margin-bottom:2px}
+.livecards{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.lockcard{background:#1b2531;color:#e7edf3;border-radius:22px;padding:14px 16px;min-width:240px;max-width:320px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow)}
+.lockcard.and{border-radius:16px;background:#2a2f36}
+.lockcard .lh{display:flex;align-items:center;gap:8px;font-size:12px;opacity:.9}
+.lockcard .dot{width:16px;height:16px;border-radius:5px;background:#ff7a33;display:inline-block}
+.lockcard .lt{margin-left:auto;opacity:.7}
+.lockcard .lbig{font-family:var(--display);font-size:22px;font-weight:600}
+.lockcard .lsub{font-size:13px;opacity:.85}
+.lockcard .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}
+.lockcard .bar i{display:block;height:100%;background:#ff9a5c}
+.lockcard .ghost{align-self:flex-start;color:#e7edf3;border-color:rgba(255,255,255,.3)}
+.watch{width:150px;height:150px;border-radius:50%;background:#0b0f14;color:#fff;border:6px solid #2c3540;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;padding:10px}
+.watch .wt{font-family:var(--display);font-size:26px;font-weight:600}
+.watch .wl{font-size:11px;opacity:.75}
 </style>
 
 <header class="top">
@@ -288,6 +302,11 @@ details[open] summary{margin-bottom:8px}
       </dl>
       <p class="note" id="pNote" style="margin-top:12px"></p>
     </div>
+    <div class="box" id="liveBox">
+      <h3>Teller på låseskjerm og klokke</h3>
+      <div id="liveBody" class="livecards"></div>
+      <p class="hint" id="liveNote" style="margin:10px 0 0"></p>
+    </div>
     <div class="box">
       <h3>Gå til skjerm</h3>
       <div class="screens" id="screens"></div>
@@ -308,13 +327,16 @@ details[open] summary{margin-bottom:8px}
           <tr><td><code>START</code></td><td>Starter varmeren nå</td><td>Start-knapp, morgen-reserve, «ved starttid»</td></tr>
           <tr><td><code>STOP</code></td><td>Stopper varmeren og sletter planlagt start</td><td>Stopp, Avbryt, Hopp over etter sending</td></tr>
           <tr><td><code>START0630</code></td><td>Starter 06:30 (innen 24 t), modulen holder tiden</td><td>Planlegg, Faste dager kvelden før</td></tr>
-          <tr><td><code>TEMP</code></td><td>Temperatur i modulen + MIN/MAX</td><td>Hurtigknapp Temperatur</td></tr>
-          <tr><td><code>STATUS</code></td><td>Status (driftsmodus eller feilkoder, avhengig av firmware)</td><td>Hurtigknapp Status, test i oppsett</td></tr>
+          <tr><td><code>TEMP</code></td><td>Temperatur i modulen. Målt svar: «Temperature: 0.0C»</td><td>Hurtigknapp Temperatur</td></tr>
+          <tr><td><code>STATUS</code></td><td>Driftstilstand, temperatur og batterispenning. Målt svar på fire linjer</td><td>Hurtigknapp Status, test i oppsett, auto-bekreftelse (Pro)</td></tr>
           <tr><td><code>SUMMER</code> / <code>WINTER</code></td><td>Ventilasjon / varme</td><td>Innstillinger → Varmer → Modus</td></tr>
           <tr><td><code>CLEAR</code></td><td>Sletter feilkoder</td><td>Avansert</td></tr>
-          <tr><td><code>1234ASPONSE:ON</code></td><td>Bekreftelses-SMS på (PIN-prefiks)</td><td>Avansert</td></tr>
-          <tr><td><code>1234ACCLIM:nr:nr</code></td><td>Autoriserte numre, maks 5, alle på nytt</td><td>Avansert → Autoriserte numre</td></tr>
-          <tr><td><code>1234LOTEMP:-5</code> / <code>1234HITEMP:30</code></td><td>Temperaturalarm under/over</td><td>Avansert → Temperaturalarm</td></tr>
+          <tr><td><code>SERVICE</code></td><td>Feilkoder og status på inn- og utganger</td><td>Avansert → Vis feilkoder</td></tr>
+          <tr><td><code>1234TIMER1:060</code></td><td>Kjøretid 001–999 min, 000 er kontinuerlig. Standard 60</td><td>Innstillinger → Varmer</td></tr>
+          <tr><td><code>1234ASPONSE:ON</code></td><td>SMS-kvittering på. Stavemåten er fra manualen, fabrikk ON</td><td>Avansert</td></tr>
+          <tr><td><code>1234ACCLIM:1234567:7654321</code></td><td>Numre for oppringing: siste 7 sifre, maks 5, alle på nytt. SMS virker uten</td><td>Avansert → Numre for oppringing</td></tr>
+          <tr><td><code>1234NBANK:1234567</code></td><td>Alarmnumre: siste 7 sifre, 1–5</td><td>Avansert → Alarmnumre</td></tr>
+          <tr><td><code>1234LOTEMP:05</code> / <code>1234HITEMP:25</code></td><td>Temperaturalarm under/over, to sifre. <code>:OFF</code> slår av</td><td>Avansert → Temperaturalarm</td></tr>
           <tr><td><code>1234SETDEFAULT</code></td><td>Fabrikkinnstilling</td><td>Avansert, dobbel bekreftelse</td></tr>
         </table></div>
       </details>
@@ -375,8 +397,8 @@ const defaults=()=>({
   sent:[], // armed occurrences: {scheduleId, dateKey, startAt, command, sentAt}
   rearmPending:null, // {scheduleId, dateKey, startAt, command, name, at}
   stopReminder:null, // {command, time, name}
-  settings:{mode:'compose',confirm:false,scheduleSend:'evening',eveningTime:'21:00',reminders:true,defaultPreheat:30,runtime:30,season:'winter',pin:'1234',ack:true,followPhone:false,readReplies:false,simValidUntil:null,numbers:[],loTemp:-5,hiTemp:35,profile:'easystart_gsm',exactAlarm:true},
-  log:[], plan:{h:7,m:0,preheat:30,date:null}, edit:null, pending:null, lastCmd:null, pinEdit:false, recipe:null
+  settings:{mode:'compose',confirm:false,scheduleSend:'evening',eveningTime:'21:00',reminders:true,defaultPreheat:30,runtime:60,season:'winter',pin:'1234',ack:true,followPhone:false,readReplies:false,simValidUntil:null,numbers:[],alarmNumbers:[],loTemp:5,hiTemp:25,profile:'easystart_gsm',exactAlarm:true,live:true,autoStatus:true},
+  log:[], plan:{h:7,m:0,preheat:30,date:null}, edit:null, pending:null, lastCmd:null, pinEdit:false, recipe:null, liveDismissed:false, numMode:'call'
 });
 let S=defaults();
 try{const saved=JSON.parse(localStorage.getItem('varmestart-mock')||'{}');if(LANGS.includes(saved.lang))S.lang=saved.lang;if(['ios','android','androidPro'].includes(saved.platform)){S.platform=saved.platform;}}catch(e){}
@@ -435,7 +457,7 @@ function computeNext(){const c=[];for(const s of S.schedules){const x=occurrence
     if(!o.repeat&&same.repeat){same.replacedBy=o.name;const i=out.indexOf(same);out[i]=o;o.replaces=same;}else{o.covered=same.name;out.push(o);}}
   out.sort((a,b)=>a.startAt-b.startAt);return out;}
 function effectiveStatus(){const st=S.status,n=now();if(!st.at)return {kind:'unknown'};
-  if(st.kind==='scheduled'&&st.until&&n>=st.until){const until=new Date(st.until.getTime()+S.settings.runtime*60000);if(n<until)return {kind:'started',at:st.until,confirmed:false,until};return {kind:'stopped',at:until,confirmed:false};}
+  if(st.kind==='scheduled'&&st.until&&n>=st.until){if(S.settings.runtime===0)return {kind:'started',at:st.until,confirmed:false,until:null};const until=new Date(st.until.getTime()+S.settings.runtime*60000);if(n<until)return {kind:'started',at:st.until,confirmed:false,until};return {kind:'stopped',at:until,confirmed:false};}
   if(st.kind==='started'&&st.until&&n>=st.until)return {kind:'stopped',at:st.until,confirmed:false};
   return st;}
 
@@ -444,18 +466,18 @@ function addLog(e){S.log.unshift({at:now(),...e});if(S.log.length>40)S.log.pop()
 function seedLog(){const n=now();const y=new Date(n);y.setDate(n.getDate()-1);while([0,6].includes((y.getDay()+1)%7))y.setDate(y.getDate()-1);y.setHours(21,0,0,0);const y2=new Date(y);y2.setMinutes(1);const m=new Date(n);m.setHours(6,30,0,0);
   S.log=[{at:y,dir:'out',cmd:'START0630',mode:S.platform==='androidPro'?'direct':'reminder',res:S.platform==='androidPro'?'delivered':(S.platform==='ios'?'sent':'unknown'),confirmed:canReadReplies()}];
   S.lastSentAt=y;S.lastReply=null;S.lastConfirmedAt=null;
-  if(canReadReplies()){S.log.unshift({at:y2,dir:'in',cmd:'Start 06:30 set, time 21:01, temp 2C',res:'reply'});S.log.unshift({at:m,dir:'in',cmd:'Heater started, temp 4C',res:'reply'});S.lastReply={temp:4,at:m};S.lastConfirmedAt=m;}}
+  if(canReadReplies()){S.log.unshift({at:m,dir:'out',cmd:'STATUS',mode:S.platform==='androidPro'?'direct':'compose',res:S.platform==='androidPro'?'delivered':'sent',confirmed:true});const m2=new Date(m.getTime()+8000);S.log.unshift({at:m2,dir:'in',cmd:'Heater: Stopped\nAux output: OFF\nTemperature: 0.0C\nBattery voltage: 12.71V',res:'reply'});S.lastReply={temp:0,volt:12.71,at:m2};S.lastConfirmedAt=m2;}}
 seedLog();
 
 /* ---------- rendering ---------- */
 const screenEl=$('#screen'),tabbar=$('#tabbar');
 const TABS=[['home','nav.home','home'],['plan','nav.plan','plan'],['sched','nav.schedules','sched'],['settings','nav.settings','settings']];
-function tabFor(screen){return {home:'home',plan:'plan',sched:'sched',schedEdit:'sched',settings:'settings',language:'settings',log:'settings',numbers:'settings',recipe:'settings'}[screen]||null;}
+function tabFor(screen){return {home:'home',plan:'plan',sched:'sched',schedEdit:'sched',settings:'settings',language:'settings',log:'settings',numbers:'settings',recipe:'settings',help:'settings'}[screen]||null;}
 function go(screen){S.screen=screen;render();}
 function render(){
-  document.documentElement.lang=S.lang;S.sent=S.sent.filter(x=>x.startAt.getTime()+S.settings.runtime*60000>now().getTime());
+  document.documentElement.lang=S.lang;S.sent=S.sent.filter(x=>x.startAt.getTime()+(S.settings.runtime||1440)*60000>now().getTime());
   screenEl.innerHTML='';screenEl.scrollTop=0;
-  const R={onb1:rOnb1,onb2:rOnb2,onb3:rOnb3,onb4:rOnb4,home:rHome,plan:rPlan,sched:rSched,schedEdit:rSchedEdit,settings:rSettings,language:rLanguage,log:rLog,numbers:rNumbers,recipe:rRecipe}[S.screen]||rHome;
+  const R={onb1:rOnb1,onb2:rOnb2,onb3:rOnb3,onb4:rOnb4,home:rHome,plan:rPlan,sched:rSched,schedEdit:rSchedEdit,settings:rSettings,language:rLanguage,log:rLog,numbers:rNumbers,recipe:rRecipe,help:rHelp}[S.screen]||rHome;
   screenEl.append(...[].concat(R()));
   tabbar.innerHTML='';const showTabs=!S.screen.startsWith('onb');tabbar.style.display=showTabs?'grid':'none';
   if(showTabs)for(const[id,key,icon]of TABS){tabbar.append(el('button',{'aria-current':tabFor(S.screen)===id?'page':false,onclick:()=>go(id),html:ICON[icon]+'<span>'+t(key)+'</span>'}));}
@@ -495,7 +517,7 @@ function rHome(){const out=[];
   out.push(el('div',{class:'bigbtn-wrap'},el('button',{class:'bigbtn','aria-label':t('home.start'),onclick:()=>openSheet({cmd:'START',explainKey:'start'})},el('span',{html:ICON.flame,style:'width:30px;height:30px;display:block'}),t('home.start')),
     el('div',{class:'hint'},st.kind==='started'&&st.until?t('home.runsUntil',{time:fmtTime(st.until)}):t('sheet.explain.start')),
     el('button',{class:'stopbtn',onclick:()=>openStop()},t('home.stop')),
-    S.settings.mode==='compose'?el('button',{class:'link',onclick:()=>confirmModal(t('sheet.why'),t('sheet.whyBody'),t('common.ok'),()=>{})},t('sheet.why')):null));
+    S.settings.mode==='compose'?el('button',{class:'link',onclick:()=>confirmModal(t('sheet.why'),t('sheet.whyBody'),t('common.ok'),()=>{})},t('sheet.why')):null,el('div',{class:'hint',style:'text-align:center;max-width:280px'},t('sheet.garageWarning'))));
   // next card
   const nx=computeNext();const card=el('div',{class:'card'},el('h3',{},t('home.next')));
   if(!nx.length)card.append(el('div',{class:'hint'},t('home.nextNone')));
@@ -518,7 +540,8 @@ function rHome(){const out=[];
     el('button',{onclick:()=>openSheet({cmd:'STATUS',explainKey:'status'}),html:ICON.status+'<span>'+t('home.quick.status')+'</span>'})));
   // module card
   const mc=el('div',{class:'card'},el('h3',{},t('home.lastReply')));
-  if(canReadReplies()&&S.lastReply){mc.append(el('div',{class:'row'},el('div',{class:'big num'},S.lastReply.temp+' °C'),el('div',{class:'hint'},t('home.temperature')+' · '+fmtTime(S.lastReply.at))));}
+  if(canReadReplies()&&S.lastReply){mc.append(el('div',{class:'row'},el('div',{class:'big num'},S.lastReply.temp.toFixed(1)+' °C'),el('div',{class:'hint'},t('home.temperature')+' · '+fmtTime(S.lastReply.at))));
+    if(S.lastReply.volt){const low=S.lastReply.volt<11.8;mc.append(el('div',{class:low?'warnline':'hint',style:'margin-top:4px'},t('home.battery',{volt:S.lastReply.volt.toFixed(2)})+(low?' · '+t('home.batteryLow'):'')));}}
   mc.append(el('div',{class:'hint',style:'margin-top:6px'},canReadReplies()?(S.lastConfirmedAt?t('home.lastConfirmed',{when:describeAgo(S.lastConfirmedAt)}):t('home.neverConfirmed')):(S.lastSentAt?t('home.lastSent',{when:describeAgo(S.lastSentAt)}):'')));
   if(!canReadReplies())mc.append(el('button',{class:'link',onclick:openThread},t('home.openMessages')+' ›'));
   if(S.settings.simValidUntil){const d=new Date(S.settings.simValidUntil);const days=Math.round((d-now())/86400000);if(days<=7)mc.append(el('div',{class:'warnline'},t('settings.simValidUntil')+' '+fmtDate(d)));}
@@ -527,7 +550,7 @@ function rHome(){const out=[];
   return out;}
 function logList(items){if(!items.length)return el('div',{class:'hint'},t('log.empty'));const w=el('div',{class:'events'});
   for(const e of items){const bad=e.res==='failed'||/unknown message/i.test(e.cmd);
-    w.append(el('div',{class:'event'+(e.dir==='in'?' in':'')+(bad?' bad':'')},el('span',{class:'t num'},fmtTime(e.at)),el('code',{},(e.dir==='in'?t('log.reply')+': ':'')+e.cmd),
+    w.append(el('div',{class:'event'+(e.dir==='in'?' in':'')+(bad?' bad':'')},el('span',{class:'t num'},fmtTime(e.at)),el('code',{},(e.dir==='in'?t('log.reply')+': ':'')+e.cmd.replace(/\n/g,' · ')),
       el('span',{class:'res'},e.dir==='in'?t('log.in'):t('log.'+e.res)+(e.mode?' · '+t('log.mode.'+e.mode):'')+(e.dir==='out'&&e.confirmed?' · ':''),e.dir==='out'&&e.confirmed?el('span',{class:'ok'},t('log.confirmed')):null)));}return w;}
 
 /* --- actions on occurrences --- */
@@ -560,7 +583,7 @@ function armOneOff(dep,preheat,st,onCancel){const cmd='START'+hhmm(st);const s={
     onDone:(o)=>{armDone({scheduleId:s.id,dateKey:s.date,startAt:st,command:cmd,sentAt:now()},opts,o);S.plan.date=null;go('home');},
     onCancel:()=>{S.schedules=S.schedules.filter(x=>x.id!==s.id);if(onCancel)onCancel();}});}
 function planDepart(){const n=now();const d=S.plan.date?new Date(S.plan.date+'T00:00:00'):new Date(n);d.setHours(S.plan.h,S.plan.m,0,0);if(!S.plan.date&&d<=n)d.setDate(d.getDate()+1);return d;}
-function runtimeWarning(dep,preheat){if(preheat<=S.settings.runtime)return null;const st=startFromDepart(dep,preheat);const stop=new Date(st.getTime()+S.settings.runtime*60000);return el('div',{class:'warnline'},t('plan.runtimeWarning',{stop:fmtTime(stop),depart:fmtTime(dep),count:S.settings.runtime}));}
+function runtimeWarning(dep,preheat){if(S.settings.runtime===0||preheat<=S.settings.runtime)return null;const st=startFromDepart(dep,preheat);const stop=new Date(st.getTime()+S.settings.runtime*60000);return el('div',{class:'warnline'},t('plan.runtimeWarning',{stop:fmtTime(stop),depart:fmtTime(dep),count:S.settings.runtime}));}
 function rPlan(){const dep=planDepart();const st=startFromDepart(dep,S.plan.preheat);const past=st<=now();const send=sendTimeFor(st);const within=send.at<=now()||(!!armed()&&(st-now())<=WINDOW_MS);const cmd=past?'START':'START'+hhmm(st);
   const out=[el('div',{class:'phone-head'},el('div',{},el('h2',{},t('plan.title')),el('div',{class:'sub'},vehicleName())))];
   out.push(el('div',{class:'card'},el('h3',{},t('plan.departure')),el('div',{class:'timebig num'},fmtTime(dep),el('small',{},(sameDay(dep,now())?t('plan.today'):t('plan.tomorrow'))+' · '+fmtDay(dep))),
@@ -617,6 +640,13 @@ function rSchedEdit(){const e=S.edit;const[h,m]=e.depart.split(':').map(Number);
     e.id?el('button',{class:'ghost danger',onclick:()=>{S.schedules=S.schedules.filter(x=>x.id!==e.id);S.sent=S.sent.filter(x=>x.scheduleId!==e.id);S.edit=null;go('sched');}},t('sched.delete')):null];}
 
 /* --- settings --- */
+const last7=n=>n.replace(/\D/g,'').slice(-7);
+const pad3=n=>String(n).padStart(3,'0'),pad2=n=>String(n).padStart(2,'0');
+function runtimeCmd(){return S.settings.pin+'TIMER1:'+pad3(S.settings.runtime);}
+function alarmCol(id,cmd,label,val,set){const st=S.settings;return el('div',{},el('label',{class:'hint',for:id},label+' °C'),
+  el('input',{type:'number',min:0,max:99,value:val,id,onchange:e=>{set(Math.max(0,Math.min(99,Math.round(+e.target.value||0))));render();}}),
+  el('button',{class:'ghost',onclick:()=>openSheet({cmd:st.pin+cmd+':'+pad2(val),custom:label+' '+val+' °C',force:true})},t('sheet.send')+' '+cmd),
+  el('button',{class:'ghost',onclick:()=>openSheet({cmd:st.pin+cmd+':OFF',custom:label+': '+t('common.off'),force:true})},t('common.off')));}
 function item(label,sub,val,onclick,chev=true){return el(onclick?'button':'div',{class:'item',onclick},el('div',{class:'lab'},label,sub?el('small',{},sub):null),el('span',{class:'val',html:(val||'')+(chev&&onclick?ICON.chev:'')}));}
 function toggle(label,sub,get,set){return el('div',{class:'item'},el('div',{class:'lab'},label,sub?el('small',{},sub):null),el('button',{class:'switch',role:'switch','aria-checked':get()?'true':'false','aria-label':label,onclick:()=>{set(!get());render();}}));}
 function confirmModal(title,body,okLabel,onOk,danger){ensurePhoneVisible();sheetLayer.innerHTML='';sheetLayer.classList.add('show');
@@ -628,7 +658,7 @@ function rSettings(){const st=S.settings;const canDirect=S.platform==='androidPr
     el('div',{class:'list'},item(t('settings.phone'),t('settings.phoneHelp'),'<span class="num">'+(hasNumber()?phoneDisplay():'—')+'</span>',()=>go('onb2')),
       el('div',{class:'item'},el('div',{class:'lab'},t('settings.vehicleName')),el('input',{type:'text',id:'vname',value:S.vehicle.name||'',placeholder:t('home.vehicleDefault'),oninput:e=>{S.vehicle.name=e.target.value||null;}})),
       el('div',{class:'item'},el('div',{class:'lab'},t('settings.ownNumber'),el('small',{},t('settings.ownNumberHelp'))),el('input',{type:'tel',id:'own',value:S.vehicle.own,placeholder:S.vehicle.dial+' …',oninput:e=>{S.vehicle.own=e.target.value;}})),
-      item(t('settings.test'),null,'<code class="cmd">STATUS</code>',()=>openSheet({cmd:'STATUS',explainKey:'status'}),false),item(t('settings.profile'),null,profileName(),()=>profileSheet())),
+      item(t('settings.test'),null,'<code class="cmd">STATUS</code>',()=>openSheet({cmd:'STATUS',explainKey:'status'}),false),item(t('settings.profile'),null,profileName(),()=>profileSheet()),item(t('settings.troubleshoot'),null,'',()=>go('help'))),
     el('div',{class:'section-title'},t('settings.language')),
     el('div',{class:'list'},item(t('settings.language'),null,st.followPhone?t('settings.languageSystem'):I18N[S.lang].meta.name,()=>go('language'))),
     el('div',{class:'section-title'},t('settings.sending')),
@@ -637,20 +667,26 @@ function rSettings(){const st=S.settings;const canDirect=S.platform==='androidPr
       el('div',{class:'item'},el('div',{class:'lab',style:'flex:1'},t('settings.scheduleSend'),el('div',{class:'seg',style:'margin-top:8px'},el('button',{'aria-pressed':st.scheduleSend==='evening'?'true':'false',onclick:()=>{st.scheduleSend='evening';render();}},t('settings.eveningBefore',{time:fmtHM(st.eveningTime)})),el('button',{'aria-pressed':st.scheduleSend==='atStart'?'true':'false',onclick:()=>{st.scheduleSend='atStart';render();}},t('settings.atStart'))))),
       st.scheduleSend==='evening'?el('div',{class:'item'},el('div',{class:'lab'},t('settings.eveningTime')),el('input',{type:'time',value:st.eveningTime,id:'evt',onchange:e=>{st.eveningTime=e.target.value||'21:00';render();}})):null,
       toggle(t('settings.reminders'),t('settings.modes.reminderDesc'),()=>st.reminders,v=>st.reminders=v),
+      toggle(t('settings.live'),t('settings.liveHelp'),()=>st.live,v=>{st.live=v;}),
       S.platform!=='android'?toggle(t('settings.readReplies'),S.platform==='ios'?t('settings.readRepliesHelpIos'):t('settings.readRepliesHelpPro'),()=>st.readReplies,v=>{if(v&&S.platform==='ios'){S.recipe={mode:'reply',back:'settings'};go('recipe');}else{st.readReplies=v;seedLog();}}):null,
       S.platform!=='ios'?toggle(t('settings.exactAlarm'),t('settings.exactAlarmHelp'),()=>st.exactAlarm,v=>st.exactAlarm=v):null,
+      S.platform==='androidPro'?toggle(t('settings.autoStatus'),t('settings.autoStatusHelp'),()=>st.autoStatus,v=>st.autoStatus=v):null,
       el('div',{class:'item'},el('div',{class:'lab'},t('settings.simValidUntil'),el('small',{},t('settings.simHelp'))),el('input',{type:'date',id:'sim',value:st.simValidUntil||'',onchange:e=>{st.simValidUntil=e.target.value||null;render();}}))),
     el('div',{class:'section-title'},t('settings.heater')),
-    el('div',{class:'list'},el('div',{class:'item'},el('div',{class:'lab'},t('settings.heaterRuntime'),el('small',{},t('settings.heaterRuntimeHelp'))),el('div',{class:'stepper'},el('button',{'aria-label':'-',onclick:()=>{st.runtime=Math.max(10,st.runtime-10);render();}},'−'),el('span',{class:'num',style:'min-width:56px;text-align:center'},t('plan.minutes',{count:st.runtime})),el('button',{'aria-label':'+',onclick:()=>{st.runtime=Math.min(120,st.runtime+10);render();}},'+'))),
+    el('div',{class:'list'},el('div',{class:'item'},el('div',{class:'lab',style:'flex:1'},t('settings.heaterRuntime'),el('small',{},t('settings.heaterRuntimeHelp')),
+        el('div',{class:'row',style:'margin-top:8px;gap:8px'},el('input',{type:'number',id:'runtime',min:0,max:999,value:st.runtime,'aria-label':t('settings.heaterRuntime'),onchange:e=>{st.runtime=Math.max(0,Math.min(999,Math.round(+e.target.value||0)));render();}}),el('button',{class:'ghost',onclick:()=>openSheet({cmd:runtimeCmd(),explainKey:'timer',force:true})},t('settings.runtimeSend'))),
+        st.runtime===0?el('div',{class:'warnline',style:'margin-top:6px'},t('settings.runtimeContinuousWarn')):null)),
       el('div',{class:'item'},el('div',{class:'lab'},t('settings.defaultPreheat')),el('div',{class:'stepper'},el('button',{'aria-label':'-',onclick:()=>{st.defaultPreheat=Math.max(10,st.defaultPreheat-5);render();}},'−'),el('span',{class:'num',style:'min-width:56px;text-align:center'},t('plan.minutes',{count:st.defaultPreheat})),el('button',{'aria-label':'+',onclick:()=>{st.defaultPreheat=Math.min(120,st.defaultPreheat+5);render();}},'+'))),
       item(t('settings.seasonMode'),null,st.season==='winter'?t('settings.winter'):t('settings.summer'),()=>{const nxt=st.season==='winter'?'summer':'winter';openSheet({cmd:nxt.toUpperCase(),custom:nxt==='winter'?t('settings.winter'):t('settings.summer'),force:true,onDone:()=>{st.season=nxt;}});})),
     el('div',{class:'section-title'},t('settings.advanced')),
     el('div',{class:'list'},el('div',{class:'item'},el('div',{class:'lab'},t('settings.pin'),el('small',{},t('settings.pinHelp'))),S.pinEdit?el('input',{type:'password',id:'pin',value:st.pin,inputmode:'numeric',maxlength:'4',autocomplete:'off',onchange:e=>{st.pin=(e.target.value||'1234').replace(/\D/g,'').slice(0,4)||'1234';S.pinEdit=false;render();}}):el('button',{class:'ghost',onclick:()=>{S.pinEdit=true;render();}},t('settings.pinChange'))),
       el('div',{class:'item'},el('div',{class:'lab'},t('settings.ack'),el('small',{},el('code',{class:'cmd'},st.pin+'ASPONSE:'+(st.ack?'ON':'OFF')))),el('button',{class:'switch',role:'switch','aria-checked':st.ack?'true':'false','aria-label':t('settings.ack'),onclick:()=>{const v=!st.ack;openSheet({cmd:st.pin+'ASPONSE:'+(v?'ON':'OFF'),custom:t('settings.ack'),force:true,onDone:()=>{st.ack=v;}});}})),
-      item(t('settings.numbers'),st.numbers.length+' / 5','<code class="cmd">'+st.pin+'ACCLIM:…</code>',()=>go('numbers')),
+      item(t('settings.numbers'),null,'<code class="cmd">'+st.pin+'ACCLIM:…</code>',()=>{S.numMode='call';go('numbers');}),
+      item(t('settings.alarmNumbers'),null,'<code class="cmd">'+st.pin+'NBANK:…</code>',()=>{S.numMode='alarm';go('numbers');}),
       el('div',{class:'item'},el('div',{class:'lab',style:'flex:1'},t('settings.tempAlarm'),el('div',{class:'alarmgrid'},
-        el('div',{},el('label',{class:'hint',for:'lo'},t('settings.tempAlarmLow')+' °C'),el('input',{type:'number',value:st.loTemp,id:'lo',onchange:e=>{st.loTemp=+e.target.value;}}),el('button',{class:'ghost',onclick:()=>openSheet({cmd:st.pin+'LOTEMP:'+st.loTemp,custom:t('settings.tempAlarmLow')+' '+st.loTemp+' °C',force:true})},t('sheet.send')+' LOTEMP')),
-        el('div',{},el('label',{class:'hint',for:'hi'},t('settings.tempAlarmHigh')+' °C'),el('input',{type:'number',value:st.hiTemp,id:'hi',onchange:e=>{st.hiTemp=+e.target.value;}}),el('button',{class:'ghost',onclick:()=>openSheet({cmd:st.pin+'HITEMP:'+st.hiTemp,custom:t('settings.tempAlarmHigh')+' '+st.hiTemp+' °C',force:true})},t('sheet.send')+' HITEMP'))))),
+        alarmCol('lo','LOTEMP',t('settings.tempAlarmLow'),st.loTemp,v=>{st.loTemp=v;}),
+        alarmCol('hi','HITEMP',t('settings.tempAlarmHigh'),st.hiTemp,v=>{st.hiTemp=v;})))),
+      item(t('settings.faultCodes'),null,'<code class="cmd">SERVICE</code>',()=>openSheet({cmd:'SERVICE',explainKey:'service',force:true}),false),
       item(t('settings.clear'),null,'<code class="cmd">CLEAR</code>',()=>openSheet({cmd:'CLEAR',custom:t('settings.clear'),force:true}),false),
       item(t('settings.reset'),null,'<code class="cmd">'+st.pin+'SETDEFAULT</code>',()=>confirmModal(t('settings.reset'),t('settings.resetConfirm'),t('common.yes'),()=>openSheet({cmd:st.pin+'SETDEFAULT',custom:t('settings.reset'),force:true}),true),false)),
     el('div',{class:'section-title'},t('settings.data')),
@@ -658,7 +694,7 @@ function rSettings(){const st=S.settings;const canDirect=S.platform==='androidPr
       item(t('settings.export'),null,'JSON',()=>exportModal()),item(t('settings.import'),null,'JSON',()=>confirmModal(t('settings.import'),t('settings.importHelp'),t('common.ok'),()=>{})),
       item(t('settings.deleteAll'),null,'',()=>confirmModal(t('settings.deleteAll'),t('settings.deleteConfirm'),t('settings.deleteAll'),()=>{const l=S.lang,p=S.platform;S=defaults();S.lang=l;S.platform=p;applyPlatformDefaults();S.vehicle.national='';S.schedules=[];S.log=[];S.lastSentAt=null;S.screen='onb1';render();},true))),
     el('div',{class:'section-title'},t('settings.about')),
-    el('div',{class:'list'},item(t('settings.version'),null,'1.4 · Expo SDK 58',null),el('div',{class:'item'},el('div',{class:'lab'},el('small',{},t('settings.notAffiliated')),el('small',{},t('settings.privacy'))))),
+    el('div',{class:'list'},item(t('settings.version'),null,'1.5 · Expo SDK 58',null),el('div',{class:'item'},el('div',{class:'lab'},el('small',{},t('settings.notAffiliated')),el('small',{},t('settings.privacy'))))),
     el('p',{class:'hint',style:'text-align:center'},t('platform.note.'+S.platform))];}
 function profileName(){return {easystart_gsm:t('settings.profileGsm'),easystart_call:t('settings.profileCall'),custom:t('settings.profileCustom')}[S.settings.profile];}
 function profileSheet(){ensurePhoneVisible();sheetLayer.innerHTML='';sheetLayer.classList.add('show');const list=el('div',{class:'list'});
@@ -690,14 +726,26 @@ function exportModal(){let incl=false;ensurePhoneVisible();sheetLayer.innerHTML=
   sheetLayer.append(el('div',{class:'sheet',role:'dialog','aria-label':t('settings.export')},el('div',{class:'grab'}),el('h3',{},t('settings.export')),el('div',{class:'warnline'},t('settings.exportWarning')),
     el('label',{class:'check'},el('input',{type:'checkbox',id:'inclpin',onchange:e=>{incl=e.target.checked;pre.textContent=prev();}}),t('settings.includePin')),pre,
     el('button',{class:'primary',onclick:()=>{closeSheet();toast(t('settings.export')+' ✓');}},t('settings.export')),el('button',{class:'link',style:'text-align:center',onclick:closeSheet},t('sheet.cancel'))));}
-function rNumbers(){const st=S.settings;const own=S.vehicle.own.trim();const all=(own?[own]:[]).concat(st.numbers);
+function rNumbers(){const st=S.settings;const alarm=S.numMode==='alarm';const rows=alarm?st.alarmNumbers:st.numbers;
+  const digits=x=>x.replace(/\D/g,'');
+  const calc=()=>{const valid=rows.filter(r=>digits(r).length>=7);const l7=valid.map(last7);const own=S.vehicle.own.trim();
+    return {valid,l7,collision:new Set(l7).size!==l7.length,missingOwn:!alarm&&digits(own).length>=7&&!l7.includes(last7(own)),cmd:st.pin+(alarm?'NBANK:':'ACCLIM:')+l7.join(':')};};
+  const fill=()=>{const c=calc();const box=$('#numstate');if(!box)return;box.innerHTML='';
+    if(c.collision)box.append(el('div',{class:'warnline'},t('settings.numbersCollision')));
+    if(c.missingOwn)box.append(el('div',{class:'warnline'},t('settings.numbersMissingOwn')));
+    if(c.valid.length)box.append(el('div',{class:'hint'},t('settings.numbersLast7',{preview:c.cmd})));
+    const b=$('#sendnum');if(b)b.disabled=!c.valid.length;};
   const list=el('div',{class:'list'});
-  list.append(el('div',{class:'item'},el('div',{class:'lab'},t('settings.ownNumber'),el('small',{},t('settings.ownNumberHelp'))),el('input',{type:'tel',id:'own2',value:S.vehicle.own,placeholder:S.vehicle.dial+' …',oninput:e=>{S.vehicle.own=e.target.value;}})));
-  st.numbers.forEach((n,i)=>list.append(el('div',{class:'item'},el('div',{class:'lab num'},n),el('button',{class:'ghost danger','aria-label':t('sheet.cancel'),onclick:()=>{st.numbers.splice(i,1);render();}},'✕'))));
-  return [el('div',{class:'phone-head'},el('button',{class:'ghost',onclick:()=>go('settings')},'‹ '+t('nav.settings')),el('h2',{style:'font-size:20px'},t('settings.numbers'))),
-    el('p',{class:'hint'},t('settings.numbersHelp')),list,
-    all.length<5?el('div',{class:'row'},el('input',{type:'tel',id:'newnum',placeholder:S.vehicle.dial+' …'}),el('button',{class:'ghost',onclick:()=>{const v=$('#newnum').value.trim();if(v){st.numbers.push(v);render();}}},t('settings.addNumber'))):null,
-    el('button',{class:'primary',disabled:!own,onclick:()=>openSheet({cmd:st.pin+'ACCLIM:'+all.map(x=>x.replace(/[\s+]/g,'')).join(':'),custom:t('settings.numbersHelp'),force:true})},t('sheet.send')+' ACCLIM')];}
+  rows.forEach((n,i)=>list.append(el('div',{class:'item'},el('div',{class:'lab',style:'flex:1'},el('input',{type:'tel',id:'row'+i,value:n,style:'max-width:none;width:100%',placeholder:S.vehicle.dial+' …','aria-label':(alarm?t('settings.alarmNumbers'):t('settings.numbers'))+' '+(i+1),oninput:e=>{rows[i]=e.target.value;fill();}}),digits(n)&&digits(n).length<7?el('small',{class:'warnline'},t('settings.numbersShort')):null),
+    el('button',{class:'ghost danger','aria-label':t('sheet.cancel'),onclick:()=>{rows.splice(i,1);render();}},'✕'))));
+  setTimeout(fill,0);
+  return [el('div',{class:'phone-head'},el('button',{class:'ghost',onclick:()=>go('settings')},'‹ '+t('nav.settings')),el('h2',{style:'font-size:20px'},alarm?t('settings.alarmNumbers'):t('settings.numbers'))),
+    el('p',{class:'hint'},alarm?t('settings.alarmNumbersHelp'):t('settings.numbersHelp')),list,
+    rows.length<5?el('button',{class:'ghost',id:'addrow',onclick:()=>{rows.push('');render();}},'+ '+t('settings.addNumber')):null,
+    el('div',{id:'numstate',class:'stack'}),
+    el('button',{class:'primary',id:'sendnum',disabled:true,onclick:()=>{const c=calc();if(!c.valid.length)return;openSheet({cmd:c.cmd,custom:alarm?t('settings.alarmNumbersHelp'):t('settings.numbersHelp'),force:true});}},t('sheet.send')+(alarm?' NBANK':' ACCLIM'))];}
+function rHelp(){return [el('div',{class:'phone-head'},el('button',{class:'ghost',onclick:()=>go('settings')},'‹ '+t('nav.settings')),el('h2',{style:'font-size:20px'},t('help.title'))),el('p',{class:'hint'},t('help.intro')),
+  ...[1,2,3,4,5,6,7,8].map(i=>el('div',{class:'card'},el('div',{style:'font-weight:600'},t('help.r'+i+'.p')),el('div',{class:'hint',style:'margin-top:4px'},t('help.r'+i+'.t')))),el('p',{class:'hint'},t('help.note'))];}
 function rLanguage(){const list=el('div',{class:'list'});
   list.append(el('button',{class:'item',onclick:()=>{S.settings.followPhone=true;render();}},el('div',{class:'lab'},t('settings.languageSystem')),el('span',{class:'radio'+(S.settings.followPhone?' on':'')})));
   for(const l of LANGS)list.append(el('button',{class:'item',lang:l,onclick:()=>{S.settings.followPhone=false;setLang(l);}},el('div',{class:'lab'},I18N[l].meta.name),el('span',{class:'radio'+(!S.settings.followPhone&&l===S.lang?' on':'')})));
@@ -738,20 +786,29 @@ function sendPending(){const p=S.pending;if(!p)return;ensurePhoneVisible();
 function finish(p,res,mode,cancelled){sheetLayer.classList.remove('show');sheetLayer.innerHTML='';
   addLog({dir:'out',cmd:p.cmd,mode,res,confirmed:false});S.pending=null;
   if(!cancelled){S.lastSentAt=now();applyCommand(p.cmd);if(p.onDone)p.onDone({rearm:p.rearmChecked});toast(res==='unknown'?t('log.unknown'):res==='delivered'?t('sheet.delivered'):t('sheet.osSent'));
-    if(S.settings.ack)setTimeout(()=>simulateReply(p.cmd),1800);}
+    if(p.cmd==='STATUS'||p.cmd==='TEMP')setTimeout(()=>simulateReply(p.cmd),1800);
+    else if(S.platform==='androidPro'&&S.settings.mode==='direct'&&S.settings.autoStatus&&/^(START|STOP)/.test(p.cmd))setTimeout(autoStatus,1500);}
   else{toast(t('log.cancelled'));if(p.onCancel)p.onCancel();}
   if(S.screen==='onb3'&&!cancelled)go('onb4');else render();}
-function applyCommand(cmd){const n=now();if(cmd==='START'){S.status={kind:'started',at:n,confirmed:false,until:new Date(n.getTime()+S.settings.runtime*60000)};}
+function applyCommand(cmd){const n=now();if(/^START/.test(cmd))S.liveDismissed=false;if(cmd==='START'){S.status={kind:'started',at:n,confirmed:false,until:S.settings.runtime>0?new Date(n.getTime()+S.settings.runtime*60000):null};}
   else if(cmd==='STOP'){S.status={kind:'stopped',at:n,confirmed:false};S.sent=[];}
   else if(/^START\d{4}$/.test(cmd)){const h=+cmd.slice(5,7),m=+cmd.slice(7);const st=new Date(n);st.setHours(h,m,0,0);if(st<=n)st.setDate(st.getDate()+1);S.status={kind:'scheduled',at:n,confirmed:false,until:st};}}
-function simulateReply(cmd){const temp=S.lastReply?S.lastReply.temp:3;let txt;
-  if(cmd==='START')txt='Heater started, temp '+temp+'C';else if(cmd==='STOP')txt='Heater stopped';else if(/^START(\d\d)(\d\d)$/.test(cmd)){const m=cmd.match(/^START(\d\d)(\d\d)$/);txt='Start '+m[1]+':'+m[2]+' set, time '+fmtTime(now())+', temp '+temp+'C';}
-  else if(cmd==='TEMP')txt='Temp '+temp+'C, max 28C, min -12C';else if(cmd==='STATUS')txt='Mode: '+(S.settings.season==='winter'?'heater':'fan')+', no errors';else txt='OK';
+function replyText(cmd){const st=effectiveStatus();
+  if(cmd==='STATUS')return 'Heater: '+(st.kind==='started'?'Running':'Stopped')+'\nAux output: OFF\nTemperature: 0.0C\nBattery voltage: 12.71V';
+  if(cmd==='TEMP')return 'Temperature: 0.0C';
+  return null; // START, STOP, STARTXXXX: ingen svar målt på enheten
+}
+function autoStatus(){if(S.platform!=='androidPro')return;addLog({dir:'out',cmd:'STATUS',mode:'direct',res:'delivered',confirmed:false});setTimeout(()=>simulateReply('STATUS'),700);render();}
+function simulateReply(cmd){const txt=replyText(cmd);if(!txt)return;
   if(!canReadReplies()){toast(t('home.replyInMessages'));return;}
-  addLog({dir:'in',cmd:txt,res:'reply'});const last=S.log.find(e=>e.dir==='out');if(last)last.confirmed=true;S.lastConfirmedAt=now();
-  if(cmd==='TEMP'||cmd==='START')S.lastReply={temp,at:now()};
-  if(S.status.at){S.status.confirmed=true;}
-  toast(t('log.reply')+': '+txt);render();}
+  addLog({dir:'in',cmd:txt,res:'reply'});const last=S.log.find(e=>e.dir==='out'&&e.cmd===cmd);if(last)last.confirmed=true;S.lastConfirmedAt=now();
+  const m=txt.match(/Temperature:\s*(-?[\d.]+)C/),v=txt.match(/Battery voltage:\s*([\d.]+)V/);
+  S.lastReply={temp:m?+m[1]:(S.lastReply?S.lastReply.temp:0),volt:v?+v[1]:(S.lastReply?S.lastReply.volt:null),at:now()};
+  const st=effectiveStatus();const run=/Heater:\s*Running/i.test(txt);
+  if(cmd==='STATUS'&&st.kind==='started'&&!run)S.status={kind:'stopped',at:now(),confirmed:true};
+  else if(cmd==='STATUS'&&st.kind==='started')S.status={...st,confirmed:true};
+  else if(S.status.at)S.status.confirmed=true;
+  toast(t('log.reply')+': '+txt.split('\n')[0]);render();}
 
 /* ---------- notification simulation ---------- */
 const notif=$('#notif');
@@ -779,25 +836,53 @@ function showMorning(){const missed=missedOccurrence();const nx=missed||computeN
 let toastT;function toast(msg){const tt=$('#toast');tt.textContent=msg;tt.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>tt.classList.remove('show'),2800);}
 function hideToast(){clearTimeout(toastT);$('#toast').classList.remove('show');}
 
+/* ---------- live counter (F14) ---------- */
+function fmtClock(ms){const x=Math.max(0,Math.floor(ms/1000));const h=Math.floor(x/3600),m=Math.floor(x%3600/60),ss=x%60;return (h?h+':'+pad(m):pad(m))+':'+pad(ss);}
+function liveState(){const st=effectiveStatus();if(!S.settings.live||S.liveDismissed)return null;
+  if(st.kind==='scheduled'&&st.until)return {phase:'pre',ms:st.until-now()};
+  if(st.kind==='started'&&st.at){return {phase:'on',elapsed:now()-st.at,left:st.until?st.until-now():null,assumed:!st.confirmed};}
+  return null;}
+let liveSig='';
+function buildLive(ls){const body=$('#liveBody'),note=$('#liveNote');body.innerHTML='';
+  note.textContent=S.platform==='ios'?'iPhone: Live Activity. Systemet teller selv, også når appen er lukket. Fra iOS 18 vises den automatisk i Smart Stack på Apple Watch. Den startes når du trykker Start i appen. Å fjerne den nøyaktig ved kjøretidens slutt uten at appen kjører må verifiseres på enhet.':'Android: varsel med kronometer og timeoutAfter, som systemet fjerner når kjøretiden er over. Det er ikke «ongoing», så det kan sveipes bort. På Wear OS speiles varselet, men tellingen kan bli statisk.';
+  if(!ls){body.append(el('div',{class:'hint'},t('live.idle')));return;}
+  const lock=el('div',{class:'lockcard '+(S.platform==='ios'?'ios':'and')},el('div',{class:'lh'},el('span',{class:'dot'}),el('b',{},'Varmestart'),el('span',{class:'lt'},t('live.lock'))),
+    el('div',{class:'lbig num','data-k':'main'}),ls.phase==='on'?el('div',{class:'lsub num','data-k':'sub'}):null,
+    ls.phase==='on'&&ls.left!=null?el('div',{class:'bar'},el('i',{'data-k':'bar'})):null,
+    ls.phase==='on'?el('div',{class:'lsub num','data-k':'left'}):null,
+    el('button',{class:'ghost',onclick:()=>{S.liveDismissed=true;renderLive();}},t('live.dismiss')));
+  const watch=el('div',{class:'watch'},el('div',{class:'wl','data-k':'wl1'}),el('div',{class:'wt num','data-k':'wt'}),el('div',{class:'wl','data-k':'wl2'}));
+  body.append(lock,watch);}
+function updateLive(ls){const set=(k,v)=>{const e=$('#liveBody [data-k="'+k+'"]');if(e){if(k==='bar')e.style.width=v;else e.textContent=v;}};
+  if(ls.phase==='pre'){set('main',t('live.startsIn',{time:fmtClock(ls.ms)}));set('wl1',t('live.title'));set('wt',fmtClock(ls.ms));set('wl2','');return;}
+  set('main',t('live.title'));set('sub',t('live.on',{time:fmtClock(ls.elapsed)})+(ls.assumed?' · '+t('live.assumed'):''));
+  set('left',ls.left==null?t('live.continuous'):t('live.left',{time:fmtClock(ls.left)}));
+  if(ls.left!=null)set('bar',Math.min(100,Math.max(0,ls.elapsed/(ls.elapsed+ls.left)*100))+'%');
+  set('wl1',t('live.title'));set('wt',fmtClock(ls.elapsed));set('wl2',ls.left==null?t('live.continuous'):t('live.left',{time:fmtClock(ls.left)}));}
+function renderLive(){if(!$('#liveBody'))return;const ls=liveState();const sig=!ls?'idle':[ls.phase,ls.assumed,ls.left==null,S.platform,S.lang].join('|');
+  if(sig!==liveSig){liveSig=sig;buildLive(ls);}if(ls)updateLive(ls);}
+setInterval(renderLive,1000);
+
 /* ---------- commentary panel ---------- */
 const PANEL={
  onb1:['Oppsett 1/4 · Velkomst','Språk settes automatisk fra telefonen og kan byttes her. Ingen konto, ingen innlogging.'],
- onb2:['Oppsett 2/4 · Modulens nummer','Landvelger forhåndsvalgt fra SIM/region. Nummeret valideres med libphonenumber og lagres som E.164. Hjelpetekstene forklarer at det er modulens nummer, hvordan første nummer registreres (ACCLIM) og hva som gjelder ved to SIM.'],
- onb3:['Oppsett 3/4 · Test','Sender STATUS gjennom det vanlige kommando-arket. Kan hoppes over.'],
+ onb2:['Oppsett 2/4 · Modulens nummer','Landvelger forhåndsvalgt fra SIM/region. Nummeret valideres med libphonenumber og lagres som E.164. Hjelpetekstene sier at SMS virker fra alle numre (manualen), så ingen registrering trengs, at modulens nummer fungerer som et passord, og at svaret kommer til linjen du sender fra.'],
+ onb3:['Oppsett 3/4 · Test','Sender STATUS gjennom det vanlige kommando-arket. Kan hoppes over. Teksten minner om at modulen er 2G og at SIM-kortet må ha 2G-tilgang.'],
  onb4:['Oppsett 4/4 · Klar','Under ett minutt fra installasjon til første START.'],
  home:['Hjem','Start er alltid den store knappen, Stopp ligger rett under. Status viser «antatt» med tidspunkt til modulen bekrefter, og utløper etter varmerens kjøretid. Neste-kortet slår sammen én-gangs-plan og ukeplan, med Endre tid, Hopp over (sender STOP hvis starten allerede er sendt) og Avbryt. Hurtigrad for Start om 30 min, Temperatur og Status.'],
  plan:['Planlegg (én gang)','Brukeren velger avreise og forvarming; appen regner ut starttid og START+hhmm. Vakter: starttid i fortiden gir START; forvarming lengre enn varmerens kjøretid gir advarsel. Sendetid = max(kveldstid, starttid − 23 t 30). En én-gangs-plan erstatter ukeplanens forekomst samme dato.'],
  sched:['Faste dager','Ser ut som vekkerklokke-alarmer: tid stort, dager, navn, bryter. Hver plan viser neste forekomst og kommando. På iPhone kan en plan merkes «Sendes av Kortkommandoer»; da sender appen ingen påminnelse for den.'],
  schedEdit:['Rediger plan','Dager som chips med snarveier, avreisetid, forvarming med kjøretidsadvarsel, Hopp over neste, Pause til dato, og på iPhone: Kortkommando-flagg med oppskrift.'],
- settings:['Innstillinger','Eneste nødvendige felt er nummer + landkode. Sendemodus og «Bekreft før sending» gjelder alle moduser (standard av Via Meldinger, på i Direkte). Varmerens kjøretid, SIM-gyldighet og lesing av svar er nye felt etter review. Avanserte modul-kommandoer går via samme kommando-ark.'],
- numbers:['Autoriserte numre (ACCLIM)','Brukerens eget nummer (fra Innstillinger → Ditt nummer) står alltid først. Maks 5. Modulen krever at alle numre sendes på nytt ved hver endring, så appen sender hele listen i én kommando. Nummerformatet står på verifiseringslisten.'],
+ settings:['Innstillinger','Eneste nødvendige felt er nummer + landkode. Kjøretid lagres i modulen med TIMER1 (standard 60, 1–999, 0 er kontinuerlig). Numre for oppringing (ACCLIM, siste 7 sifre) trengs bare for å ringe. Telleren på låseskjerm og klokke slås av og på her. Avanserte modul-kommandoer går via samme kommando-ark, og Feilsøking forklarer knappens blinkekoder.'],
+ numbers:['Numre for oppringing (ACCLIM)','Trengs bare for å ringe til modulen, SMS virker uten. Radliste, maks 5. Appen sender de siste 7 sifrene (som manualen krever), advarer om like nummer og om at ditt eget nummer mangler, og sender alle numre på nytt ved hver endring.'],
+ help:['Feilsøking','Knappens blinkekoder fra manualen (versjon 11/2015) med tiltak. To blink betyr nettverksfeil. Modulen er 2G, så SIM-kortet må ha 2G-tilgang.'],
  recipe:['Oppskrift for Kortkommandoer','Appen regner ut dager (forskjøvet én dag bakover når sendingen skjer kvelden før), klokkeslett, tekst og nummer, og viser trinnene med kopier-knapper. For lesing av svar: utløser «Melding fra modulen» → «Åpne URL varmestart://reply».'],
  language:['Språk','Åtte språk, uavhengig av OS-språket, bytte uten omstart. Kommandoene oversettes aldri, forklaringene gjør det. Sammensatte dato-tid-fraser har egne nøkler per språk.'],
  log:['Logg','Alle sendte kommandoer med modus og resultat, «bekreftet av modulen» når et svar matcher, og svar fra modulen der appen kan lese dem (Android Pro, eller iPhone med Kortkommando-automasjon).'],
 };
-function renderPanel(){const[title,desc]=PANEL[S.screen]||PANEL.home;$('#pTitle').textContent=title;$('#pDesc').textContent=desc;$('#pTo').textContent=hasNumber()?phoneDisplay():'—';
+function renderPanel(){liveSig='';renderLive();const[title,desc]=(S.screen==='numbers'&&S.numMode==='alarm')?['Alarmnumre (NBANK)','Numrene temperaturalarmen sendes til. Radliste, maks 5, siste 7 sifre, alle sendes på nytt ved hver endring.']:(PANEL[S.screen]||PANEL.home);$('#pTitle').textContent=title;$('#pDesc').textContent=desc;$('#pTo').textContent=hasNumber()?phoneDisplay():'—';
   const cmd=S.pending?S.pending.cmd:(S.lastCmd||'—');$('#pCmd').textContent=cmd;
-  const meaning={START:'Starter varmeren nå.',STOP:'Stopper varmeren og sletter planlagt start.',TEMP:'Spør om temperatur.',STATUS:'Spør om status (driftsmodus eller feilkoder, avhengig av firmware).',SUMMER:'Ventilasjonsmodus.',WINTER:'Varmemodus.',CLEAR:'Sletter feilkoder.'}[cmd]||(/^START\d{4}$/.test(cmd)?'Starter varmeren kl. '+cmd.slice(5,7)+':'+cmd.slice(7)+' (modulen holder tiden, innen 24 t).':/ASPONSE/.test(cmd)?'Slår bekreftelses-SMS på/av (PIN-prefiks).':/LOTEMP|HITEMP/.test(cmd)?'Temperaturalarm fra modulen.':/ACCLIM/.test(cmd)?'Lagrer alle autoriserte numre på nytt.':/SETDEFAULT/.test(cmd)?'Fabrikkinnstilling av modulen.':'—');
+  const meaning={START:'Starter varmeren nå.',STOP:'Stopper varmeren og sletter planlagt start.',TEMP:'Spør om temperatur.',STATUS:'Spør om driftstilstand, temperatur og batterispenning.',SUMMER:'Ventilasjonsmodus.',WINTER:'Varmemodus.',CLEAR:'Sletter feilkoder.',SERVICE:'Viser feilkoder og status på inn- og utganger.'}[cmd]||(/^START\d{4}$/.test(cmd)?'Starter varmeren kl. '+cmd.slice(5,7)+':'+cmd.slice(7)+' (modulen holder tiden, innen 24 t).':/ASPONSE/.test(cmd)?'Slår bekreftelses-SMS på/av (PIN-prefiks).':/LOTEMP|HITEMP/.test(cmd)?'Temperaturalarm fra modulen.':/ACCLIM/.test(cmd)?'Lagrer numre for oppringing (siste 7 sifre, alle på nytt).':/NBANK/.test(cmd)?'Lagrer alarmnumre (siste 7 sifre).':/TIMER1/.test(cmd)?'Lagrer kjøretiden i modulen (001–999, 000 er kontinuerlig).':/SETDEFAULT/.test(cmd)?'Fabrikkinnstilling av modulen.':'—');
   $('#pMeaning').textContent=meaning;
   const taps=S.settings.mode==='direct'?(S.settings.confirm?'1 i appen + 1 bekreftelse (Direkte)':'1 i appen (Direkte)'):(S.settings.confirm?'1 i appen + 1 bekreftelse + 1 Send i Meldinger':'1 i appen + 1 Send i Meldinger');
   $('#pTaps').textContent=taps;
@@ -805,8 +890,8 @@ function renderPanel(){const[title,desc]=PANEL[S.screen]||PANEL.home;$('#pTitle'
     android:'Android (Google Play): samme som iPhone, SMS-appen åpnes ferdig utfylt. Google Play godtar ikke SEND_SMS for denne typen app, så butikkversjonen sender aldri i bakgrunnen. Eksakte påminnelser krever «Alarmer og påminnelser».',
     androidPro:'Android Pro (APK utenfor Play): egen Expo-modul sender direkte via SmsManager, planlegger med eksakt alarm og leser svar fra modulens nummer. Null trykk på faste dager, bekreftelse før spontane sendinger.'};
   $('#pNote').textContent=notes[S.platform];
-  const sc=$('#screens');sc.innerHTML='';const list=[['onb1','Oppsett'],['home','Hjem'],['plan','Planlegg'],['sched','Faste dager'],['schedEdit','Rediger plan'],['settings','Innstillinger'],['numbers','Autoriserte numre'],['recipe','Kortkommando-oppskrift'],['language','Språk'],['log','Logg']];
-  for(const[id,lab]of list)sc.append(el('button',{'aria-pressed':S.screen===id||(id==='onb1'&&S.screen.startsWith('onb'))?'true':'false',onclick:()=>{if(id==='recipe'){const w=S.schedules.find(x=>x.repeat);S.recipe=w?{mode:'plan',plan:JSON.parse(JSON.stringify(w)),back:'sched'}:{mode:'reply',back:'settings'};}if(id==='schedEdit'){const w=S.schedules.find(s=>s.repeat);S.edit=w?JSON.parse(JSON.stringify(w)):{id:null,name:'',nameKey:null,repeat:true,date:null,days:[1,1,1,1,1,0,0],depart:'07:00',preheat:30,enabled:true,skipDates:[],pausedUntil:null,automation:false};}go(id);}},lab));}
+  const sc=$('#screens');sc.innerHTML='';const list=[['onb1','Oppsett'],['home','Hjem'],['plan','Planlegg'],['sched','Faste dager'],['schedEdit','Rediger plan'],['settings','Innstillinger'],['numbers','Numre'],['help','Feilsøking'],['recipe','Kortkommando-oppskrift'],['language','Språk'],['log','Logg']];
+  for(const[id,lab]of list)sc.append(el('button',{'aria-pressed':S.screen===id||(id==='onb1'&&S.screen.startsWith('onb'))?'true':'false',onclick:()=>{if(id==='numbers')S.numMode='call';if(id==='recipe'){const w=S.schedules.find(x=>x.repeat);S.recipe=w?{mode:'plan',plan:JSON.parse(JSON.stringify(w)),back:'sched'}:{mode:'reply',back:'settings'};}if(id==='schedEdit'){const w=S.schedules.find(s=>s.repeat);S.edit=w?JSON.parse(JSON.stringify(w)):{id:null,name:'',nameKey:null,repeat:true,date:null,days:[1,1,1,1,1,0,0],depart:'07:00',preheat:30,enabled:true,skipDates:[],pausedUntil:null,automation:false};}go(id);}},lab));}
 
 /* ---------- top controls ---------- */
 const langSel=$('#lang');for(const l of LANGS)langSel.append(el('option',{value:l},I18N[l].meta.name));langSel.value=S.lang;
@@ -816,7 +901,7 @@ const platSel=$('#platform');platSel.value=S.platform;platSel.addEventListener('
 function closeAll(){closeSheet();os.className='os';os.innerHTML='';notif.classList.remove('show');hideToast();}
 $('#simNotif').addEventListener('click',showNotif);
 $('#simMorning').addEventListener('click',showMorning);
-$('#simReply').addEventListener('click',()=>{simulateReply(S.lastCmd||'TEMP');render();});
+$('#simReply').addEventListener('click',()=>{simulateReply(S.lastCmd&&replyText(S.lastCmd)?S.lastCmd:'STATUS');render();});
 $('#simEmpty').addEventListener('click',()=>{closeAll();S.vehicle.national='';S.screen='home';render();});
 $('#simReset').addEventListener('click',()=>{const l=S.lang,p=S.platform;closeAll();S=defaults();S.lang=l;S.platform=p;applyPlatformDefaults();seedLog();S.screen='onb1';S.onboarded=false;render();});
 render();

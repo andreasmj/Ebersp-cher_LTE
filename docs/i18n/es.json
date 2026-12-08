@@ -55,7 +55,9 @@
     "moveStart": "Cambiar hora",
     "stopHint": "Apaga el calefactor y borra el encendido programado",
     "runsUntil": "Funciona hasta las {time}",
-    "rearmPending": "{command} se envía de nuevo {when}"
+    "rearmPending": "{command} se envía de nuevo {when}",
+    "battery": "Batería {volt} V",
+    "batteryLow": "Batería baja"
   },
   "sheet": {
     "title": "Enviar SMS",
@@ -70,7 +72,9 @@
       "stop": "Apaga el calefactor y borra cualquier arranque programado.",
       "startAt": "Enciende el calefactor a las {time}. El módulo controla la hora por sí mismo.",
       "temp": "Pide la temperatura al módulo.",
-      "status": "Pide al módulo su estado."
+      "status": "Pide al módulo su estado.",
+      "service": "Muestra los códigos de error y el estado de las entradas y salidas.",
+      "timer": "Guarda el tiempo de funcionamiento en el módulo."
     },
     "sentDirect": "Enviado directamente",
     "delivered": "Entregado",
@@ -78,7 +82,8 @@
     "stopWarning": "STOP también borra el encendido programado a las {time}.",
     "rearm": "Enviar {command} de nuevo después",
     "slotWarning": "El módulo solo recuerda un encendido programado. {new} sustituye a {old} ({name}, {when}).",
-    "rearmLater": "Recordarme enviar {old} de nuevo después"
+    "rearmLater": "Recordarme enviar {old} de nuevo después",
+    "garageWarning": "No uses el calefactor en un garaje ni en una gasolinera."
   },
   "plan": {
     "title": "Programar encendido",
@@ -193,7 +198,7 @@
     "pin": "PIN del módulo",
     "pinHelp": "Solo para comandos de configuración. Predeterminado 1234.",
     "ack": "SMS de confirmación del módulo",
-    "numbers": "Números autorizados",
+    "numbers": "Números para llamar",
     "tempAlarm": "Alarma de temperatura",
     "clear": "Borrar códigos de error",
     "reset": "Restablecer de fábrica",
@@ -210,14 +215,14 @@
     "vehicleName": "Nombre",
     "eveningTime": "Hora de la noche anterior",
     "heaterRuntime": "Tiempo de funcionamiento del calefactor",
-    "heaterRuntimeHelp": "Se ajusta en el propio mando del calefactor (EasyStart Timer/Select). La app lo usa para avisos y para caducar el estado.",
+    "heaterRuntimeHelp": "Predeterminado 60 minutos. De 1 a 999, y 0 es funcionamiento continuo. Se guarda en el módulo y la app lo usa para avisos y el contador.",
     "simValidUntil": "Tarjeta SIM válida hasta",
     "simHelp": "Recordatorio 7 días antes.",
     "readReplies": "Leer respuestas del módulo",
     "readRepliesHelpIos": "Requiere una automatización de Atajos: «Cuando reciba un mensaje del módulo → Abrir URL varmestart://reply». La app muestra los pasos.",
     "readRepliesHelpPro": "La versión Pro lee automáticamente las respuestas del número del módulo.",
     "pinChange": "Cambiar PIN",
-    "numbersHelp": "Tu propio número siempre se incluye. Todos los números se reenvían en cada cambio. Máximo 5.",
+    "numbersHelp": "Solo hace falta para llamar al módulo. El SMS funciona desde cualquier número. El módulo guarda las últimas 7 cifras, hasta 5 números, y todos los números se reenvían en cada cambio.",
     "addNumber": "Añadir número",
     "tempAlarmLow": "Avisar por debajo de",
     "tempAlarmHigh": "Avisar por encima de",
@@ -227,10 +232,24 @@
     "resetConfirm": "El módulo pierde todos los ajustes, incluidos los números autorizados. ¿Seguro?",
     "automationGuide": "Pasos para Atajos",
     "ownNumber": "Tu número",
-    "ownNumberHelp": "Tu número registrado en el módulo. Se usa en Números autorizados.",
+    "ownNumberHelp": "Opcional. Solo sirve para avisar si tu número falta en la lista de llamadas.",
     "profileCall": "Eberspächer EasyStart Call (con PIN)",
     "profileCustom": "Personalizado",
-    "importHelp": "Elige una copia JSON en Archivos. Llegará en la fase 2."
+    "importHelp": "Elige una copia JSON en Archivos. Llegará en la fase 2.",
+    "runtimeSend": "Enviar al módulo",
+    "runtimeContinuousWarn": "Funcionamiento continuo: el calefactor funciona hasta que envíes STOP.",
+    "numbersLast7": "Se envía como {preview}",
+    "numbersCollision": "Dos números tienen las mismas últimas 7 cifras.",
+    "numbersMissingOwn": "Tu propio número no está incluido.",
+    "numbersShort": "Mínimo 7 cifras.",
+    "alarmNumbers": "Números de alarma",
+    "alarmNumbersHelp": "Los números a los que se envía la alarma de temperatura. El módulo guarda las últimas 7 cifras, hasta 5.",
+    "faultCodes": "Mostrar códigos de error",
+    "troubleshoot": "Solución de problemas: el botón parpadea",
+    "live": "Mostrar contador en la pantalla de bloqueo y el reloj",
+    "liveHelp": "iPhone: Live Activity, visible en el Apple Watch desde iOS 18. Android: notificación con contador.",
+    "autoStatus": "Confirmar automáticamente con STATUS",
+    "autoStatusHelp": "El módulo no siempre responde a START y STOP. La app envía STATUS unos segundos después."
   },
   "onboarding": {
     "welcome": {
@@ -244,12 +263,13 @@
       "title": "Número de teléfono del módulo",
       "body": "El número de la tarjeta SIM del módulo. Tu propio número debe estar registrado en el módulo para que responda.",
       "field": "Número",
-      "sim": "¿Dos tarjetas SIM? Mensajes debe enviar desde el número registrado en el módulo.",
-      "register": "El primer número lo registra el instalador o se hace con ACCLIM desde un número ya registrado."
+      "sim": "¿Dos tarjetas SIM? La respuesta llega a la línea desde la que envías.",
+      "register": "El SMS funciona desde cualquier número. No hace falta guardar tu número en el módulo.",
+      "secret": "El número del módulo funciona como una contraseña. No lo compartas."
     },
     "test": {
       "title": "Probar la conexión",
-      "body": "Envía STATUS al módulo y comprueba que responde en Mensajes.",
+      "body": "Envía STATUS al módulo y comprueba que responde en Mensajes. El módulo es 2G, así que la tarjeta necesita acceso a 2G.",
       "cta": "Enviar STATUS"
     },
     "done": {
@@ -332,5 +352,55 @@
     "reply3": "Elige «Ejecutar inmediatamente»",
     "done": "He creado la automatización",
     "note": "Cuando cambie el horario, la app mostrará nuevos pasos."
+  },
+  "live": {
+    "title": "El calefactor está encendido",
+    "startsIn": "Arranca en {time}",
+    "on": "Encendido desde hace {time}",
+    "left": "Quedan {time}",
+    "continuous": "Funcionamiento continuo",
+    "done": "Terminado",
+    "dismiss": "Quitar",
+    "assumed": "estimado",
+    "idle": "Sin contador activo. Aparece cuando se ha encendido el calefactor.",
+    "lock": "Pantalla de bloqueo",
+    "watch": "Reloj"
+  },
+  "help": {
+    "title": "Solución de problemas",
+    "intro": "Cómo leer el botón de función del módulo.",
+    "note": "Los códigos proceden del manual de EasyStart GSM, versión 11/2015.",
+    "r1": {
+      "p": "Un parpadeo cada 2 segundos",
+      "t": "Listo para usar."
+    },
+    "r2": {
+      "p": "Un parpadeo cada segundo",
+      "t": "El calefactor está preprogramado para arrancar."
+    },
+    "r3": {
+      "p": "Dos parpadeos, repetidos",
+      "t": "Fallo de red o mala recepción. Revisa la tarjeta SIM y la antena, y deja el módulo sin corriente un momento. El módulo es 2G, así que la tarjeta necesita acceso a 2G."
+    },
+    "r4": {
+      "p": "Tres parpadeos, repetidos",
+      "t": "Problema de SIM o PIN. El código debe ser 1234 o estar desactivado."
+    },
+    "r5": {
+      "p": "Parpadeo rápido",
+      "t": "Bloqueado por un fallo del sistema. Mantén pulsado el botón 3 segundos. Si no ayuda, el módulo necesita taller."
+    },
+    "r6": {
+      "p": "Luz fija",
+      "t": "El calefactor está encendido."
+    },
+    "r7": {
+      "p": "Sin parpadeo",
+      "t": "La indicación de estado está desactivada. Mantén pulsado el botón al menos 5 segundos para activarla."
+    },
+    "r8": {
+      "p": "Parpadea, pero no hay respuesta por SMS",
+      "t": "Revisa el saldo de la SIM y que la confirmación esté activada. El manual escribe el comando ASPONSE."
+    }
   }
 }

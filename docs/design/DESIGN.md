@@ -3,15 +3,17 @@
 Arbeidstittel: **Varmestart** (engelsk: WarmStart). «Eberspächer» og «EasyStart» er varemerker
 og brukes ikke i appnavn eller ikon, bare i beskrivende tekst («Fungerer med EasyStart GSM»).
 
-Versjon 1.4 · 8. november 2026 · Expo SDK 58 · Kun lokal lagring · 8 språk
-Endringer fra 1.0 er merket **[1.1]**, fra 1.1 **[1.2]**, fra 1.2 **[1.3]**, fra 1.3 **[1.4]**; alle er oppsummert i `REVIEW.md`.
+Versjon 1.5 · 8. desember 2026 · Expo SDK 58 · Kun lokal lagring · 8 språk
+Endringer fra 1.0 er merket **[1.1]**, fra 1.1 **[1.2]**, fra 1.2 **[1.3]**, fra 1.3 **[1.4]**, fra 1.4 **[1.5]**; alle er oppsummert i `REVIEW.md`.
+**[1.5]** bygger på brukerens egen manual (versjon 11/2015) og målinger på brukerens enhet. Se §16.
 
 ---
 
 ## 0. Sammendrag
 
 Varmestart er en app for iPhone og Android som styrer en Eberspächer-varmer med
-EasyStart GSM 2G/4G CAN-modul via SMS. Den gjør tre ting godt: **start/stopp**,
+EasyStart GSM-modul via SMS. Utviklingen testes mot en EasyStart GSM med firmware 10.3.0 (ren 2G,
+K-Line). 2/4G-versjonen er etterfølgeren og bruker trolig samme SMS-kommandoer. **[1.5]** Den gjør tre ting godt: **start/stopp**,
 **forhåndsprogrammert start** (modulens egen 24-timers timer) og **faste dager** som en
 vekkerklokke (ukeplan drevet fra telefonen). Eneste nødvendige oppsett er telefonnummeret
 til modulen med landkode. Ingen konto, ingen server, ingen abonnement; alt lagres på telefonen.
@@ -74,13 +76,15 @@ fast avreisetid på hverdager, pluss spontan start.
 | F4 | Oppsett: nummer + landkode, test-SMS, språk. Ferdig på under ett minutt | MVP |
 | F5 | Språk: nb, en, de, sv, da, fi, es, fr i appen og i innstillinger, uavhengig av OS-språk | MVP |
 | F6 | Sendemotor: Via Meldinger / Direkte (Android Pro) / Automasjon (iOS) / Påminnelse + morgen-reserve | MVP |
-| F7 | Status og temperatur (TEMP, STATUS), svar-parsing på Android Pro og på iPhone via Kortkommando | MVP |
+| F7 | Status, temperatur og batterispenning (STATUS, TEMP, SERVICE), svar-parsing på Android Pro og på iPhone via Kortkommando **[1.5]** | MVP |
 | F8 | Logg over alle sendte kommandoer og mottatte svar, retensjon, deling | MVP |
-| F9 | Avansert: sommer/vinter, feilkoder, bekreftelser, autoriserte numre (editor), temperaturalarm, PIN, fabrikkinnstilling | MVP |
+| F9 | Avansert: sommer/vinter, feilkoder (SERVICE, CLEAR), kvittering, kjøretid (TIMER1), numre for oppringing (ACCLIM, siste 7 sifre), temperaturalarm med alarmnumre (LOTEMP, HITEMP, NBANK), fabrikkinnstilling **[1.5]** | MVP |
 | F10 | Flere kjøretøy | Fase 2 |
 | F11 | Siri/App Intents (bakgrunnslesing av svar), hurtighandlinger på appikon, widget | Fase 2 |
 | F12 | Smart forvarming: forslag fra utetemperatur (MET Norway, gratis, uten nøkkel, opt-in) | Fase 3 |
 | F13 | Sikkerhetskopi/gjenoppretting til fil (JSON) | MVP (eksport) / Fase 2 (import) |
+| F14 | **[1.5]** Teller på låseskjerm og klokke: hvor lenge varmeren har gått. Fjernes ved STOP eller når kjøretiden er over, og kan sveipes bort | MVP, etter F1–F9 |
+| F15 | **[1.5]** Feilsøking: knappens blinkekoder forklart i appen, med tiltak | MVP |
 
 ---
 
@@ -89,10 +93,13 @@ fast avreisetid på hverdager, pluss spontan start.
 ### 3.1 Førstegangsoppsett (mål: < 60 sekunder)
 1. Velkomst: språk velges automatisk fra telefonen, kan byttes her.
 2. Nummer: landvelger (flagg + landkode, forhåndsvalgt fra SIM/region) og nummerfelt, validert
-   med libphonenumber (E.164). Hjelpetekster **[1.1]**: «Nummeret til SIM-kortet i modulen, ikke
-   ditt eget», «Første nummer registreres av installatøren eller med ACCLIM fra et allerede
-   registrert nummer», «To SIM-kort? Meldinger må sende fra nummeret som er registrert i modulen».
-3. Test: «Send STATUS til modulen og se at den svarer i Meldinger.» Hopp over er lov.
+   med libphonenumber (E.164). Hjelpetekster **[1.5]**: «Nummeret til SIM-kortet i modulen, ikke
+   ditt eget» og «SMS virker fra alle numre. Du trenger ikke lagre nummeret ditt i modulen».
+   Nummeret må ikke deles, siden SMS-kommandoene ikke sjekker avsenderen (§11).
+3. Test: «Send STATUS til modulen og se at den svarer i Meldinger.» Hopp over er lov. Svarer den
+   ikke, åpner appen feilsøkingen (F15): to blink betyr nettverksfeil, tre blink betyr SIM eller
+   PIN. Hint **[1.5]**: modulen er 2G, og et SIM-kort må ha 2G-tilgang. Telia har stengt 2G, Telenor
+   holder 2G til 31.12.2027.
 4. Ferdig: hjem-skjermen med stor Start-knapp.
 
 ### 3.2 Start nå **[1.1]**
@@ -102,8 +109,8 @@ appen logger «START sendt 07:12», status blir «Varmer på · antatt 07:12», 
 (standard på i Direkte-modus, kan slås av).
 
 «Bekreft før sending» finnes i alle moduser. Standard: **av** i Via Meldinger (Meldinger er
-bekreftelsen), **på** i Direkte. Konfigurasjonskommandoer (ASPONSE, ACCLIM, SETDEFAULT, LOTEMP,
-SUMMER/WINTER) og STOP med advarsel viser alltid arket.
+bekreftelsen), **på** i Direkte. Konfigurasjonskommandoer (ASPONSE, TIMER1, ACCLIM, NBANK, SETDEFAULT, LOTEMP,
+HITEMP, SUMMER/WINTER) og STOP med advarsel viser alltid arket.
 
 **Stopp** er en egen sekundærknapp under Start. Start-knappen bytter aldri funksjon.
 Hvis en forhåndsprogrammert start er sendt til modulen, viser STOP-arket advarselen
@@ -115,7 +122,8 @@ Planlegg → **avreise** og **forvarming** (10–120 min, standard 30) → appen
 starter 06:30, bilen er varm til 07:00. Sender START0630 nå.» → **Planlegg**.
 - Vakt 1 **[1.1]**: starttid allerede passert → arket foreslår `START` i stedet.
 - Vakt 2 **[1.1]**: forvarming lengre enn varmerens kjøretid → gul advarsel «Varmeren stopper
-  06:30, før avreise 07:00. Kjøretiden er 30 min og settes på varmerens styreenhet.»
+  06:30, før avreise 07:00. Kjøretiden er 30 min og lagres i modulen.» Kjøretiden er standard 60
+  minutter og endres med `1234TIMER1:XXX` (§4.4). **[1.5]**
 - Innen vinduet (starttid − 23 t 30 min ≤ nå): sender `STARThhmm` nå; Hjem viser nedtelling
   og **Avbryt** (`STOP`).
 - Utenfor vinduet: planen lagres som en én-gangs-plan (samme motor som faste dager, §6) og
@@ -145,9 +153,23 @@ allerede er sendt, nedtelling.
 Appen åpner arket for `STOP` med forklaringen «Starten er allerede sendt til modulen. Hopp over
 sender STOP.»
 
-### 3.5 Status og temperatur **[1.1]**
-Hjem → **Temperatur** / **Status** → `TEMP` / `STATUS`.
-- Android Pro: svaret leses automatisk, temperatur og driftsmodus vises, status blir «bekreftet».
+### 3.5 Status og temperatur **[1.1]** **[1.5]**
+Hjem → **Temperatur** / **Status** → `TEMP` / `STATUS`. Målte svar fra brukerens enhet:
+
+```
+STATUS → Heater: Stopped
+         Aux output: OFF
+         Temperature: 0.0C
+         Battery voltage: 12.71V
+TEMP   → Temperature: 0.0C
+```
+
+Appen parser linjene til tilstand (Stopped eller gående), temperatur og batterispenning. Spenningen
+vises på Hjem og gir en advarsel når den er lav (terskelen er et utkast, 11,8 V, og må kalibreres).
+`SERVICE` viser feilkoder og inn-/utganger, og `CLEAR` sletter feilkoder (Avansert).
+- Android Pro: svaret leses automatisk, og etter START, STOP og STARTXXXX sender appen selv en
+  `STATUS` etter noen sekunder for å bekrefte, siden modulen ikke svarte på selve kommandoen i
+  målingene. Status blir «bekreftet».
 - iPhone: standard er «Svaret kommer i Meldinger» med knapp som åpner tråden. Med innstillingen
   **Les svar fra modulen** på, viser appen oppskriften for én Kortkommando-automasjon: utløser
   «Melding fra +47 …» → handling «Åpne URL `varmestart://reply?text=[Meldingstekst]`» (Kjør
@@ -160,6 +182,34 @@ Hjem → **Temperatur** / **Status** → `TEMP` / `STATUS`.
 
 Statuskortet viser alltid «Sist bekreftet {når}» der appen kan lese svar, ellers «Sist sendt
 {når}», slik at en modul som har sluttet å svare (utløpt SIM, manglende saldo) oppdages.
+«Heater: Running» er et antatt ord. Bare «Stopped» er målt (§15).
+
+### 3.6 Teller på låseskjerm og klokke (F14) **[1.5]**
+Brukerens ønske: et varsel på klokken som teller hvor lenge varmeren har stått på. Det fjernes når
+brukeren trykker STOP eller når kjøretiden er over, og brukeren kan sveipe det bort, siden han
+kan slå av varmeren for hånd i bilen.
+
+- **Start:** telleren starter når `START` er sendt. Etter `STARTXXXX` viser den først «Starter
+  om mm:ss» og går over til «På i mm:ss» når starttiden er nådd. Tiden regnes fra appens
+  antakelse (modulen svarer ikke på selve kommandoen), og merkes «antatt» til en STATUS bekrefter.
+- **Innhold:** «Varmeren er på», tid gått, og tid igjen (kjøretiden er standard 60 minutter). Ved
+  kontinuerlig drift (`TIMER1:000`) vises bare tid gått, med en tydelig advarsel om at varmeren
+  går til STOP.
+- **Slutt:** STOP fra appen avslutter telleren. Når kjøretiden er over, viser den «Ferdig» og
+  fjernes. Sveipes den bort, vises den ikke igjen før neste start. Svarer en STATUS «Stopped»
+  (manuelt avslått i bilen), avsluttes telleren.
+- **iPhone:** en Live Activity. Systemet teller selv (`Text(timerInterval:)` og
+  `Text(startAt, style: .timer)`), så appen trenger ikke kjøre. Fra iOS 18 vises den automatisk i
+  Smart Stack på Apple Watch. Før iOS 18 vises den bare på iPhone. En Live Activity må startes
+  mens appen er i forgrunnen, og det er den når brukeren trykker Start. Å fjerne den nøyaktig når
+  kjøretiden er over uten at appen kjører er ikke sikret: planen er `staleDate` lik sluttid og
+  en avslutningspolicy som fjerner den, og det må verifiseres på enhet. Faller det, står «Ferdig»
+  til brukeren sveiper den bort eller åpner appen.
+- **Android:** et varsel med kronometer (`showChronometer`, nedtelling) og `timeoutAfter` lik
+  sluttid, som fjerner det uten at appen kjører. Varselet er ikke «ongoing», så det kan sveipes bort.
+  På Wear OS speiles varselet, men tellingen kan bli statisk (må verifiseres).
+- **Valg:** «Vis telling på låseskjerm og klokke» i Innstillinger, på som standard.
+- **Teknikk:** se §10. Ingen SMS-tillatelser trengs, så den kan være med i butikk-byggene.
 
 ---
 
@@ -179,8 +229,8 @@ Navigasjon: fire tabs i bunn (native tabs i Expo Router 58): **Hjem**, **Planleg
 - **Neste**-kort: neste forekomst fra én-gangs-plan eller ukeplan, med «Sendes {når}» eller
   nedtelling, kommando, **Endre tid**, **Hopp over neste** / **Avbryt**.
 - Hurtigrad (min. 68 pt høye mål): **Start om 30 min** · **Temperatur** · **Status**.
-- Modulkort: siste temperatur (der svar kan leses), «Sist bekreftet» / «Sist sendt»,
-  SIM-advarsel når gyldighetsdato er nær. **[1.1]**
+- Modulkort: siste temperatur og batterispenning (der svar kan leses), «Sist bekreftet» /
+  «Sist sendt», advarsel ved lav spenning, SIM-advarsel når gyldighetsdato er nær. **[1.1]** **[1.5]**
 - Siste hendelser (3 linjer fra loggen).
 - Tom tilstand uten nummer: kort «Legg inn modulens nummer», Start-knapp deaktivert.
 
@@ -194,23 +244,28 @@ START0630», bryter). Linjer for «Neste gang hoppes over», «Pauset til 15. de
 «Kortkommandoer». Global linje: «Sendes kvelden før kl. 21:00 · Endre». «+» for ny.
 
 ### 4.4 Innstillinger
-1. **Modul**: Telefonnummer (landvelger + nummer), Kjøretøynavn, **Ditt nummer** (det som er
-   registrert i modulen; brukes først i Autoriserte numre) **[1.2]**, Test-SMS, Kommandoprofil
-   (valgark: EasyStart GSM / EasyStart Call / Egendefinert).
+1. **Modul**: Telefonnummer (landvelger + nummer), Kjøretøynavn, **Ditt nummer** (valgfritt;
+   brukes bare til en advarsel i Numre for oppringing) **[1.5]**, Test-SMS, Feilsøking (F15),
+   Kommandoprofil (valgark: EasyStart GSM / EasyStart Call / Egendefinert).
 2. **Språk**: 8 språk + «Følg telefonen».
 3. **Sending**: Sendemodus (forklart per plattform), Bekreft før sending, Faste dager sendes
    «Kvelden før kl. HH:MM» / «Ved starttid», Klokkeslett kvelden før, Påminnelser, Les svar fra
    modulen (iPhone: Kortkommando-oppskrift; Android Pro: automatisk), Tillat eksakte alarmer
    (Android), SIM-kortet gyldig til (påminnelse 7 dager før). **[1.1]**
-4. **Varmer**: Varmerens kjøretid (10–120 min, settes på styreenheten, brukes til advarsler og
-   status-utløp) **[1.1]**, Standard forvarmingstid, Sommer/vinter-modus.
-5. **Avansert**: PIN (vis/endre), Bekreftelses-SMS (ASPONSE), **Autoriserte numre** (egen skjerm:
-   eget nummer alltid først og låst, maks 5, advarsel om at alle numre sendes på nytt, én
-   ACCLIM-kommando; Send er deaktivert til Ditt nummer er fylt ut) **[1.1]**, Temperaturalarm
-   (tallfelt under/over, **to separate SMS** `1234LOTEMP:-5` og `1234HITEMP:35`, fordi én
-   sammenslått tekst er tvetydig for modulen) **[1.2]**,
-   Slett feilkoder (CLEAR), Fabrikkinnstilling (SETDEFAULT, bekreftelsesark med advarsel om at
-   autoriserte numre forsvinner, deretter kommando-ark).
+4. **Varmer**: Varmerens kjøretid, **1–999 minutter, standard 60, 0 er kontinuerlig drift**.
+   Lagres i modulen med `1234TIMER1:XXX` (tre sifre) via «Send til modulen», og brukes av appen til
+   advarsler, status-utløp og telleren. 0 viser en advarsel. **[1.5]** Standard forvarmingstid,
+   Sommer/vinter-modus (skjules for Hydronic II, II C, MII og LII der ventilasjon ikke finnes).
+   Telleren på låseskjerm og klokke slås av og på her (F14).
+5. **Avansert** **[1.5]**: Kode for programmeringskommandoer (1234, uten endre-kommando i denne
+   firmwaren), Kvittering på SMS (`1234ASPONSE:ON/OFF`, stavemåten fra manualen),
+   **Numre for oppringing** (egen skjerm: ACCLIM, rader med nummer, «Legg til rad», maks 5, appen
+   sender de **siste 7 sifrene**, advarer om to nummer med like siste 7 sifre, og om at alle numre
+   sendes på nytt; trengs bare for å ringe til modulen, ikke for SMS), Temperaturalarm (to
+   siffer, `1234LOTEMP:05` og `1234HITEMP:25`, to separate SMS, og «av» med `:OFF`), **Alarmnumre**
+   (`1234NBANK:XXXXXXX`, 1–5 nummer som alarmen sendes til), Feilkoder (`SERVICE`) og slett
+   feilkoder (`CLEAR`), Fabrikkinnstilling (`1234SETDEFAULT`, bekreftelsesark med advarsel om at
+   nummer og kjøretid nullstilles).
 6. **Data**: Logg, Eksporter sikkerhetskopi (advarsel: inneholder telefonnumre; PIN bare med
    avkrysning), Importer (fase 2), Slett alle data (bekreftelse).
 7. **Om**: versjon, lisenser, «Ikke tilknyttet Eberspächer», «Ingen data samles inn».
@@ -255,7 +310,9 @@ utvidbar «Hvorfor åpnes Meldinger?» med forklaringen inne i arket. **[1.1]**
 - Alle sendinger logges med: tidspunkt, kommando, modus, resultat (sendt / sendt til
   meldingsapp / levert / avbrutt / feilet) og «bekreftet av modulen» når et svar matcher.
 
-**Byggprofiler (EAS)**
+**Byggprofiler (EAS)** **[1.5]** Brukeren publiserer i App Store og Google Play og bygger fra VS Code med Expo
+(EAS) når MVP er ferdig. Butikk-byggene er derfor hovedmålet. Android Pro (APK med direkte sending)
+er valgfritt og ikke en del av MVP.
 - `store`: `POST_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`. Ingen SMS-tillatelser. App Store og Google Play.
 - `pro`: Android med `SEND_SMS`, `RECEIVE_SMS`, `SCHEDULE_EXACT_ALARM`, `RECEIVE_BOOT_COMPLETED`,
   `POST_NOTIFICATIONS`. APK via EAS internal distribution. Oppdatering: JS/tekst via EAS Update,
@@ -338,15 +395,17 @@ START0630 kl. 21:00 uansett. Appen minner deg kl. 21:05 om å sende STOP»); ing
 påminnelsen **[1.3]**. Pause fjerner forekomster uten å endre planen og vises med dato på planen.
 
 ### 6.6 Status-utløp
-`START` sendt kl. 07:12 gir «Varmer på · antatt 07:12», «Går til 07:42» (kjøretid). Etter
-kjøretiden blir status «Varmer av · antatt 07:42». `STARThhmm` gir «Start planlagt», som går
+`START` sendt kl. 07:12 gir «Varmer på · antatt 07:12», «Går til 08:12» (kjøretid, standard 60 min).
+Etter kjøretiden blir status «Varmer av · antatt 08:12». Ved kjøretid 0 (kontinuerlig) utløper
+statusen aldri; telleren viser bare tid gått, og STOP avslutter. **[1.5]** `STARThhmm` gir «Start planlagt», som går
 over i «Varmer på» ved starttid og «Varmer av» etter kjøretid. Bekreftelse fra modulen
 overstyrer antakelsen.
 
 ### 6.7 Tid og tidssone
 Avreise lagres som lokal klokketid. Forekomster regnes ut i telefonens tidssone med
-`date-fns-tz`. DST: starttid natt til siste søndag i mars/oktober regnes i lokal tid; modulens
-klokkekilde (nett/NITZ eller intern) står på verifiseringslisten (research 01). Tidssonebytte
+`date-fns-tz`. DST: starttid natt til siste søndag i mars/oktober regnes i lokal tid. Modulens
+klokkekilde er ukjent (manualen sier ingenting; brukeren aner ikke). STARTXXXX-kvitteringen
+oppgir aktuell tid, som lar appen oppdage avvik når kvittering er på (research 01). **[1.5]** Tidssonebytte
 på telefonen gir hint på Hjem («Du er i en annen tidssone enn bilen?»); lås i fase 2.
 
 ---
@@ -357,7 +416,7 @@ på telefonen gir hint på Hjem («Du er i en annen tidssone enn bilen?»); lås
 CREATE TABLE vehicle (
   id TEXT PRIMARY KEY, name TEXT, phone_e164 TEXT NOT NULL, country_iso2 TEXT NOT NULL,
   profile TEXT NOT NULL DEFAULT 'easystart_gsm', mode TEXT DEFAULT 'winter',
-  default_preheat_min INTEGER DEFAULT 30, heater_runtime_min INTEGER DEFAULT 30,
+  default_preheat_min INTEGER DEFAULT 30, heater_runtime_min INTEGER DEFAULT 60,  -- 0 = kontinuerlig [1.5]
   sim_valid_until TEXT, created_at TEXT NOT NULL);           -- PIN ligger IKKE her
 
 CREATE TABLE plan (                -- én-gangs og ukeplan i samme tabell
@@ -382,7 +441,7 @@ CREATE TABLE log (
 ```
 
 Innstillinger (språk, sendemodus, bekreft før sending, kveldstid, påminnelser, les svar,
-autoriserte numre, temperaturalarm-terskler) i `expo-sqlite/kv-store`. **PIN bare i
+numre for oppringing (7 sifre), alarmnumre, temperaturalarm-terskler, tellervalg) i `expo-sqlite/kv-store`. **PIN bare i
 `expo-secure-store`.** Logg beholdes 90 dager eller 500 rader; kan deles som tekst.
 Eksport = én JSON-fil via `expo-file-system` + delingsark, med advarsel om telefonnumre og
 PIN bare ved avkrysning. OS-sikkerhetskopi (iCloud/Google) tar med SQLite-databasen, ikke
@@ -398,16 +457,24 @@ export const easystartGsm: CommandProfile = {
   start: () => 'START', stop: () => 'STOP',
   startAt: (hh, mm) => `START${hh}${mm}`,          // START0630
   temp: () => 'TEMP', status: () => 'STATUS',
-  summer: () => 'SUMMER', winter: () => 'WINTER', clear: () => 'CLEAR',
-  config: {
-    ack: (pin, on) => `${pin}ASPONSE:${on ? 'ON' : 'OFF'}`,
-    numbers: (pin, nums) => `${pin}ACCLIM:${nums.join(':')}`,   // alle numre, maks 5
-    loTemp: (pin, c) => `${pin}LOTEMP:${c}`, hiTemp: (pin, c) => `${pin}HITEMP:${c}`,
+  summer: () => 'SUMMER', winter: () => 'WINTER', clear: () => 'CLEAR', service: () => 'SERVICE',
+  config: {                                                   // PIN er 1234 i denne firmwaren [1.5]
+    runtime: (pin, min) => `${pin}TIMER1:${String(min).padStart(3, '0')}`,   // 001-999, 000 = kontinuerlig
+    ack: (pin, on) => `${pin}ASPONSE:${on ? 'ON' : 'OFF'}`,   // stavemåte fra manualen
+    numbers: (pin, nums) => `${pin}ACCLIM:${nums.map(last7).join(':')}`,   // siste 7 sifre, maks 5, alle hver gang
+    alarmNumbers: (pin, nums) => `${pin}NBANK:${nums.map(last7).join(':')}`,
+    loTemp: (pin, c) => `${pin}LOTEMP:${c === 'off' ? 'OFF' : String(c).padStart(2, '0')}`,
+    hiTemp: (pin, c) => `${pin}HITEMP:${c === 'off' ? 'OFF' : String(c).padStart(2, '0')}`,
     reset: (pin) => `${pin}SETDEFAULT`,
   },
   maxScheduleAheadMin: 23 * 60 + 30, caseSensitive: false, allowSpaces: false,
-  replyParsers: [],   // fylles etter kalibrering mot ekte svar (§15 pkt. 1); «Unknown Message!» gir feil i logg
+  replyParsers: [                                            // målt på brukerens enhet 8. des 2026
+    { id: 'status',  re: /Heater:\s*(\w+)[\s\S]*?Aux output:\s*(\w+)[\s\S]*?Temperature:\s*(-?[\d.]+)C[\s\S]*?Battery voltage:\s*([\d.]+)V/i },
+    { id: 'temp',    re: /^Temperature:\s*(-?[\d.]+)C$/im },
+    { id: 'unknown', re: /Unknown Message!/i },
+  ],
 };
+const last7 = (n: string) => n.replace(/\D/g, '').slice(-7);   // «+47 912 34 567» → «1234567»
 ```
 
 Andre profiler: `easystart_call` (PIN-basert, 3 timere i enheten, ukedager) og `custom`
@@ -419,7 +486,7 @@ Andre profiler: `easystart_call` (PIN-basert, 3 timere i enheten, ukedager) og `
 
 - Språk: **nb, en, de, sv, da, fi, es, fr**. `i18next` + `react-i18next`, ICU-flertall,
   `expo-localization` for startspråk. Språkvalg i Innstillinger overstyrer OS. Bytte uten omstart.
-- Alle tekster ligger i `docs/i18n/` (278 nøkler per språk, lik struktur, verifisert med skript)
+- Alle tekster ligger i `docs/i18n/` (nøkler per språk: se `docs/i18n/nb.json`, lik struktur, verifisert med skript)
   og brukes av mockupen, så lengde og layout er sjekket per språk.
 - Sammensatte dato/tid-fraser har egne nøkler per språk (`common.dayAt`: «am {day} um {time}»,
   «{day}na klo {time}», «{day} à {time}»), slik at grammatikken blir riktig i tysk og finsk.
@@ -442,7 +509,11 @@ Andre profiler: `easystart_call` (PIN-basert, 3 timere i enheten, ukedager) og `
 **Stack:** Expo SDK 58 (expo 58.0.23, verifisert med `npm view` 8. nov 2026), React Native 0.88.1,
 TypeScript strict, Expo Router 58.0.30 (native tabs), Zustand, expo-sqlite 58.0.15, i18next,
 libphonenumber-js 1.13.15, expo-sms 58.0.2, expo-notifications 58.1.8, expo-localization 58.0.5,
-expo-secure-store, expo-file-system, expo-linking, date-fns-tz. Fase 2: expo-quick-actions,
+expo-secure-store, expo-file-system, expo-linking, date-fns-tz. **Teller [1.5]:** `expo-widgets`
+(SDK 58, første parts, lager Live Activity fra React-komponenter, krever development build og iOS 16+, er
+alpha i noen kilder; `expo-live-activity` fra Software Mansion er markert som deprecated) for iPhone,
+og et lite Expo-modul i Kotlin (`run-timer`) eller Notifee for Android-kronometeret. Verifiseres
+mot SDK 58-dokumentasjonen og på enhet før bygging. Fase 2: expo-quick-actions,
 expo-app-intents (0.5.x, alpha). Ingen backend. Ingen analytics-SDK. EAS Update for JS/tekst.
 Kjør `npx expo install --fix` ved prosjektstart for å låse pakkeversjoner til SDK-en.
 
@@ -462,7 +533,8 @@ src/
   i18n/                     # i18next-oppsett, locales/*.json
   ui/                       # BigButton, StopButton, CommandSheet, ScheduleRow, DayChips, StatusPill …
 modules/
-  direct-sms/               # Expo Module (Kotlin): send, scheduleExact, cancel, replies
+  run-timer/                # [1.5] Android-kronometervarsel (timeoutAfter); ingen SMS-tillatelser
+  direct-sms/               # Expo Module (Kotlin): send, scheduleExact, cancel, replies (valgfri Pro)
 ```
 
 **Expo Module `direct-sms` (Android Pro)**
@@ -495,6 +567,9 @@ export default ({ config }) => ({
 ## 11. Personvern og sikkerhet **[1.1]**
 
 - Alt lagres lokalt. Ingen nettverkskall i fase 1 utenom EAS Update (kan slås av i bygget).
+- **SMS-kommandoer godtas fra alle numre [1.5].** Modulens telefonnummer er i praksis passordet til
+  varmeren. Appen sier dette ved oppsett, lagrer nummeret bare lokalt, og advarer i eksporten.
+  Appen kan ikke låse modulen til bestemte avsendere for SMS.
 - PIN bare i `expo-secure-store`. Telefonnumre i SQLite.
 - Android Pro: alle SMS passerer `BroadcastReceiver`, bare meldinger fra modulens nummer behandles,
   og bare parsede verdier + rå tekst fra dem lagres i loggen, som brukeren kan slette.
@@ -517,9 +592,9 @@ export default ({ config }) => ({
 | Spontan START + STOP om kvelden sletter morgendagens start | STOP-arket advarer og tilbyr «Send START0630 på nytt etterpå» (forhåndsvalgt) |
 | «Hopp over neste» etter at STARThhmm er sendt | Appen sender STOP via arket med forklaring |
 | Avreise flyttes om morgenen | «Endre tid» på Neste-kortet → ny STARThhmm overskriver (eller START hvis passert) |
-| Modulen svarer ikke (utløpt SIM, saldo, nytt nummer ikke i ACCLIM, ingen dekning) | «Sist bekreftet for N dager siden», SIM-gyldighet med påminnelse, hjelpetekst om ACCLIM |
+| Modulen svarer ikke (utløpt SIM, saldo, ingen 2G-tilgang, ingen dekning) | «Sist bekreftet for N dager siden», SIM-gyldighet med påminnelse, feilsøking med knappens blinkekoder (F15) **[1.5]** |
 | Automasjon på iPhone og hopp over/pause | Automasjon er eneste sender for planen; hopp over = STOP-ark kl. 21:05, pause = slå av automasjonen med lenke |
-| Dual-SIM på iPhone | Onboarding-hint: Meldinger må sende fra registrert nummer |
+| Dual-SIM på iPhone | SMS virker fra alle numre, og svaret kommer til linjen som sendte; velg riktig linje i Meldinger **[1.5]** |
 | Sen avreise (starttid etter kveldstiden) | kveldstid = siste 21:00 før starttid, sendetid = max(kveldstid, start − 23 t 30) |
 | «Start om 30 min» og så Stopp | Er en én-gangs-plan; STOP advarer og tilbyr re-sending |
 | Én-gangs-start mens START0630 for i morgen er sendt | Arket advarer om modulens ene slot og minner om re-sending etter at den nye starten har gått |
@@ -540,6 +615,13 @@ export default ({ config }) => ({
 | Flymodus/ingen dekning | OS køer SMS; appen logger «Sendt til meldingsapp» |
 | Sommertid/vintertid | Lokal tid i appen; modulens klokke verifiseres (research 01) |
 | Bytte av telefon | Eksport/import av JSON |
+| Telleren går, men varmeren er slått av for hånd i bilen | Brukeren sveiper varselet bort; en STATUS «Stopped» avslutter telleren **[1.5]** |
+| Kontinuerlig drift (`TIMER1:000`) | Advarsel før sending, telleren viser bare tid gått, STOP avslutter **[1.5]** |
+| Lav batterispenning i STATUS | Advarsel på Hjem; manualen anbefaler å kjøre bilen like lenge som varmeren har gått **[1.5]** |
+| START0830 gir ingen kvittering | Appen foreslår `1234ASPONSE:ON` (manualens stavemåte) og sender STATUS for å bekrefte **[1.5]** |
+| To blink etter nytt SIM-kort | Feilsøking: modulen er 2G, kortet må ha 2G-tilgang (Telenor til 31.12.2027, Telia stengt) **[1.5]** |
+| Raske blink (blokkert) | Feilsøking: hold knappen inne i 3 sekunder, ellers verksted **[1.5]** |
+| Varmeren brukes i garasje eller på bensinstasjon | Advarsel ved første start: «Ikke bruk varmeren i garasje eller på bensinstasjon» **[1.5]** |
 
 ---
 
@@ -550,13 +632,16 @@ export default ({ config }) => ({
   og sendt → utført); konflikter på avreisedag (én-gangs erstatter ukeplan, tidligste vinner);
   `skip_dates` faller bort og kan angres; modulens ene slot på alle sendeveier (advarsel, re-sending,
   utsatt påminnelse); morgen-reserve bundet til glemt forekomst; pause; DST-overganger; status-utløp;
-  nummer-validering for alle 8 land; eksport uten/med PIN.
+  nummer-validering for alle 8 land; `last7` (inkl. korte nummer); TIMER1 med tre sifre (001, 060, 999, 000);
+  svar-parsere mot de målte svarene og `Unknown Message!`; telleren (start, STARThhmm, STOP, kjøretid
+  over, sveip bort); eksport uten/med PIN.
 - Komponenttester: kommando-ark i alle 8 språk (snapshot), STOP-ark med advarsel og re-sending,
   Planlegg med begge vakter.
-- Svar-parsing med ekte svar-SMS fra brukerens modul (samles i §15 pkt. 1).
+- Svar-parsing med ekte svar-SMS fra brukerens modul (STATUS og TEMP er målt, §15).
 - E2E (Maestro): onboarding, start, planlegg, ukeplan, påminnelse → send, morgen-reserve,
   hopp over etter sending, Endre tid etter sending, Start om 30 min + Stopp, bytt språk, eksporter.
-- Mockup-sjekker (Playwright, `docs/mockup/checks/`): 23 + 29 + 27 automatiserte sjekker av logikken over
+- Mockup-sjekker (Playwright, `docs/mockup/checks/`): rundene 1–4, 112 automatiserte sjekker (runde 4 dekker v1.5:
+  TIMER1, telleren, målt svarformat, auto-STATUS, ACCLIM/NBANK med 7 sifre, alarmer, feilsøking) av logikken over
   (runde 3 bruker falsk klokke for sendt → utført og `skip_dates`) og av layout i 8 språk ×
   360/390/1280 px; kjøres med `node docs/mockup/checks/run.cjs`.
 - Fysisk enhetsmatrise: iPhone (siste iOS og iOS 16.4), Pixel (Android 14/15/16), Samsung dual-SIM
@@ -568,8 +653,9 @@ export default ({ config }) => ({
 
 ## 14. Veikart
 
-- **Fase 1 (MVP, 5–7 uker):** F1–F9, F13 eksport, butikk-bygg + Android Pro APK, 8 språk,
-  Kortkommando-oppskrifter (sending og lesing av svar).
+- **Fase 1 (MVP, 5–7 uker):** F1–F9, F13 eksport, F15, butikk-bygg for iPhone og Android, 8 språk,
+  Kortkommando-oppskrifter (sending og lesing av svar). Android Pro APK er valgfritt. **[1.5]**
+- **Fase 1b:** F14 teller på låseskjerm og klokke (Live Activity og kronometervarsel). **[1.5]**
 - **Fase 2:** flere kjøretøy, App Intents (bakgrunnslesing av svar, Siri), hurtighandlinger,
   widget, import, tidssone-lås.
 - **Fase 3:** smart forvarming fra utetemperatur (MET Norway, opt-in), Watch/Wear-komplikasjon,
@@ -577,19 +663,44 @@ export default ({ config }) => ({
 
 ---
 
-## 15. Åpne spørsmål (til brukeren)
+## 15. Åpne spørsmål og svar **[1.5]**
 
-1. Eksakt tekst i bekreftelses-SMS fra din modul (send TEMP, STATUS, START0830, STOP og en
-   feilskrevet kommando, og lim inn svarene) så svar-parsingen blir riktig fra dag én.
-2. Svarer STATUS/TEMP uavhengig av ASPONSE? (Påvirker onboarding-teksten.)
-3. Hvor får modulen klokken fra, og hva skjer ved sommertidsskifte? (Send `START0630` kvelden
-   før et skifte og se når den starter.)
-4. Har du dual-SIM på Android-telefonen?
-5. Skal appen publiseres i butikkene, eller bare brukes av deg og kjente? (Avgjør om Android Pro
-   er hovedbygget.)
-6. Hvilken kjøretid er satt på varmerens styreenhet? (Standardverdi i appen.)
-7. Hvilket nummerformat forventer `ACCLIM` (nasjonalt `91234567`, `4791234567` eller
-   `+4791234567`)? Test låsesikkert: send alle tre formatene av ditt eget nummer i én kommando
-   (`1234ACCLIM:91234567:4791234567:+4791234567`) eller test fra et annet allerede registrert
-   nummer, siden ACCLIM erstatter hele listen. **[1.2]** **[1.3]**
-8. Appnavn: Varmestart er arbeidstittel.
+Besvart av brukeren 8. desember 2026:
+- Svar på STATUS og TEMP er målt (§3.5). Feilskrevet kommando gir `Unknown Message!`.
+- Dual-SIM på Android: nei.
+- Butikk: ja, iPhone og Android, bygges fra VS Code med Expo når MVP er ferdig.
+- Kjøretid: standard 60 minutter, 001–999, 000 er kontinuerlig (manualen: `1234TIMER1:XXX`).
+- Nummerformat for ACCLIM: de siste 7 sifrene, maks 5, alle sendes hver gang.
+- Appnavn: kommer tilbake til. Varmestart er arbeidstittel.
+
+Fortsatt åpent, testes på enheten (research 01):
+1. **Kvittering.** Manualen skriver `1234ASPONSE:ON` (fabrikk ON). Du sendte `1234ARESPONSE:ON` og fikk
+   ingen svar, og START0830 ga ingen svar. Send `1234ASPONSE:ON` slik det står, og så `START` utenfor
+   garasje. Hvilken tekst kommer?
+2. **Klokke.** Send `START` om tre minutter (klokken nå pluss tre) og se om varmeren starter da.
+   Kvitteringen skal oppgi starttid og aktuell tid.
+3. **STATUS under gange.** Hva står i `Heater:` mens varmeren går? Og `Temperature: 0.0C`: er det en føler?
+4. **Kjøretid.** Send `1234TIMER1:030`, og les STATUS. Virker kommandoen med tre sifre?
+5. **Negative temperaturalarmer.** Godtar `LOTEMP` en verdi under 0?
+6. **Klokketeller.** Hvilken klokke har brukeren (Apple Watch med iOS 18 eller nyere, eller Wear OS)?
+
+---
+
+## 16. Verifisert mot manual og enhet **[1.5]**
+
+Brukerens manual (versjon 11/2015) og målingene 8. desember 2026 rettet disse antakelsene:
+
+| Tidligere antakelse | Verifisert |
+|---|---|
+| Modulen svarer bare registrerte numre | SMS virker fra alle numre. Registrering gjelder bare samtaler |
+| «Første nummer må registreres med ACCLIM» | Ikke nødvendig for SMS |
+| `ACCLIM` med fullt nummer | De siste 7 sifrene |
+| Kjøretid settes på varmerens styreenhet, standard 30 | Settes med `1234TIMER1:XXX`, standard 60, 1–999, 0 er kontinuerlig |
+| `STATUS` gir feilkoder | `STATUS` gir driftstilstand og batterispenning. Feilkoder kommer med `SERVICE` |
+| Ett blink i sekundet betyr klar | Ett blink hvert 2. sekund er klar. Ett blink i sekundet betyr forhåndsprogrammert start |
+| Temperaturalarm med `LOTEMP:-5` | To sifre, `05`. Negative verdier er ikke omtalt. Alarmnumre med `NBANK` |
+| `1234ASPONSE` er en feilskrift av noen | Manualen trykker `ASPONSE`. Det brukeren sendte, `ARESPONSE`, ga ingen respons |
+| Modulen er 2G/4G | Brukerens modul er en ren 2G-modul (Quectel GC10) med firmware 10.3.0 og K-Line |
+
+Konsekvenser for designet: ny telling i F14, feilsøking i F15, batterispenning på Hjem, kjøretid som
+modulinnstilling, ACCLIM som valgfri funksjon, og en sikkerhetsmerknad om at modulnummeret er et passord.

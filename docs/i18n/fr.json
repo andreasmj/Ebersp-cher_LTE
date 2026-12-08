@@ -55,7 +55,9 @@
     "moveStart": "Changer l’heure",
     "stopHint": "Arrête le chauffage et annule le démarrage programmé",
     "runsUntil": "Fonctionne jusqu’à {time}",
-    "rearmPending": "{command} est renvoyé {when}"
+    "rearmPending": "{command} est renvoyé {when}",
+    "battery": "Batterie {volt} V",
+    "batteryLow": "Batterie faible"
   },
   "sheet": {
     "title": "Envoyer un SMS",
@@ -70,7 +72,9 @@
       "stop": "Arrête le chauffage et annule tout démarrage programmé.",
       "startAt": "Démarre le chauffage à {time}. Le module gère l’heure lui-même.",
       "temp": "Demande la température au module.",
-      "status": "Demande son état au module."
+      "status": "Demande son état au module.",
+      "service": "Affiche les codes d’erreur et l’état des entrées et sorties.",
+      "timer": "Enregistre la durée de fonctionnement dans le module."
     },
     "sentDirect": "Envoyé directement",
     "delivered": "Remis",
@@ -78,7 +82,8 @@
     "stopWarning": "STOP annule aussi le démarrage programmé à {time}.",
     "rearm": "Renvoyer {command} ensuite",
     "slotWarning": "Le module ne retient qu’un seul démarrage programmé. {new} remplace {old} ({name}, {when}).",
-    "rearmLater": "Me rappeler de renvoyer {old} ensuite"
+    "rearmLater": "Me rappeler de renvoyer {old} ensuite",
+    "garageWarning": "N’utilisez pas le chauffage dans un garage ni dans une station-service."
   },
   "plan": {
     "title": "Programmer un démarrage",
@@ -193,7 +198,7 @@
     "pin": "PIN du module",
     "pinHelp": "Utilisé uniquement pour les commandes de configuration. Par défaut 1234.",
     "ack": "SMS de confirmation du module",
-    "numbers": "Numéros autorisés",
+    "numbers": "Numéros pour appeler",
     "tempAlarm": "Alarme de température",
     "clear": "Effacer les codes d’erreur",
     "reset": "Réinitialisation d’usine",
@@ -210,14 +215,14 @@
     "vehicleName": "Nom",
     "eveningTime": "Heure la veille",
     "heaterRuntime": "Durée de fonctionnement du chauffage",
-    "heaterRuntimeHelp": "Se règle sur la commande du chauffage (EasyStart Timer/Select). L’app l’utilise pour les avertissements et pour faire expirer l’état.",
+    "heaterRuntimeHelp": "Par défaut 60 minutes. De 1 à 999, et 0 est le fonctionnement continu. Enregistré dans le module et utilisé par l’app pour les avertissements et le compteur.",
     "simValidUntil": "Carte SIM valable jusqu’au",
     "simHelp": "Rappel 7 jours avant.",
     "readReplies": "Lire les réponses du module",
     "readRepliesHelpIos": "Nécessite une automatisation Raccourcis : « Quand je reçois un message du module → Ouvrir l’URL varmestart://reply ». L’app affiche la marche à suivre.",
     "readRepliesHelpPro": "La version Pro lit automatiquement les réponses du numéro du module.",
     "pinChange": "Changer le PIN",
-    "numbersHelp": "Votre propre numéro est toujours inclus. Tous les numéros sont renvoyés à chaque modification. 5 maximum.",
+    "numbersHelp": "Nécessaire seulement pour appeler le module. Le SMS fonctionne depuis n’importe quel numéro. Le module garde les 7 derniers chiffres, 5 numéros au maximum, et tous les numéros sont renvoyés à chaque modification.",
     "addNumber": "Ajouter un numéro",
     "tempAlarmLow": "Alerter en dessous de",
     "tempAlarmHigh": "Alerter au-dessus de",
@@ -227,10 +232,24 @@
     "resetConfirm": "Le module perd tous ses réglages, y compris les numéros autorisés. Êtes-vous sûr ?",
     "automationGuide": "Marche à suivre pour Raccourcis",
     "ownNumber": "Votre numéro",
-    "ownNumberHelp": "Votre numéro enregistré dans le module. Utilisé dans Numéros autorisés.",
+    "ownNumberHelp": "Facultatif. Sert seulement à avertir si votre numéro manque dans la liste d’appel.",
     "profileCall": "Eberspächer EasyStart Call (avec PIN)",
     "profileCustom": "Personnalisé",
-    "importHelp": "Choisissez une sauvegarde JSON dans Fichiers. Prévu en phase 2."
+    "importHelp": "Choisissez une sauvegarde JSON dans Fichiers. Prévu en phase 2.",
+    "runtimeSend": "Envoyer au module",
+    "runtimeContinuousWarn": "Fonctionnement continu : le chauffage tourne jusqu’à l’envoi de STOP.",
+    "numbersLast7": "Envoyé comme {preview}",
+    "numbersCollision": "Deux numéros ont les mêmes 7 derniers chiffres.",
+    "numbersMissingOwn": "Votre propre numéro n’est pas inclus.",
+    "numbersShort": "Au moins 7 chiffres.",
+    "alarmNumbers": "Numéros d’alarme",
+    "alarmNumbersHelp": "Les numéros auxquels l’alarme de température est envoyée. Le module garde les 7 derniers chiffres, 5 au maximum.",
+    "faultCodes": "Afficher les codes d’erreur",
+    "troubleshoot": "Dépannage : le bouton clignote",
+    "live": "Afficher le compteur sur l’écran verrouillé et la montre",
+    "liveHelp": "iPhone : Live Activity, visible sur l’Apple Watch à partir d’iOS 18. Android : notification avec compteur.",
+    "autoStatus": "Confirmer automatiquement avec STATUS",
+    "autoStatusHelp": "Le module ne répond pas toujours à START et STOP. L’app envoie STATUS quelques secondes plus tard."
   },
   "onboarding": {
     "welcome": {
@@ -244,12 +263,13 @@
       "title": "Numéro de téléphone du module",
       "body": "Le numéro de la carte SIM du module. Votre propre numéro doit être enregistré dans le module pour qu’il réponde.",
       "field": "Numéro",
-      "sim": "Deux cartes SIM ? Messages doit envoyer depuis le numéro enregistré dans le module.",
-      "register": "Le premier numéro est enregistré par l’installateur ou avec ACCLIM depuis un numéro déjà enregistré."
+      "sim": "Deux cartes SIM ? La réponse arrive sur la ligne depuis laquelle vous envoyez.",
+      "register": "Le SMS fonctionne depuis n’importe quel numéro. Inutile d’enregistrer votre numéro dans le module.",
+      "secret": "Le numéro du module fonctionne comme un mot de passe. Ne le partagez pas."
     },
     "test": {
       "title": "Tester la connexion",
-      "body": "Envoyez STATUS au module et vérifiez qu’il répond dans Messages.",
+      "body": "Envoyez STATUS au module et vérifiez qu’il répond dans Messages. Le module est 2G, la carte doit donc avoir accès à la 2G.",
       "cta": "Envoyer STATUS"
     },
     "done": {
@@ -332,5 +352,55 @@
     "reply3": "Choisissez « Exécuter immédiatement »",
     "done": "J’ai créé l’automatisation",
     "note": "Quand le programme change, l’app affiche une nouvelle marche à suivre."
+  },
+  "live": {
+    "title": "Le chauffage est allumé",
+    "startsIn": "Démarre dans {time}",
+    "on": "Allumé depuis {time}",
+    "left": "Encore {time}",
+    "continuous": "Fonctionnement continu",
+    "done": "Terminé",
+    "dismiss": "Retirer",
+    "assumed": "estimé",
+    "idle": "Aucun compteur actif. Il apparaît quand le chauffage a été démarré.",
+    "lock": "Écran verrouillé",
+    "watch": "Montre"
+  },
+  "help": {
+    "title": "Dépannage",
+    "intro": "Comment lire le bouton de fonction du module.",
+    "note": "Les codes viennent du manuel EasyStart GSM, version 11/2015.",
+    "r1": {
+      "p": "Un clignotement toutes les 2 secondes",
+      "t": "Prêt à l’emploi."
+    },
+    "r2": {
+      "p": "Un clignotement par seconde",
+      "t": "Le chauffage est préprogrammé pour démarrer."
+    },
+    "r3": {
+      "p": "Deux clignotements, répétés",
+      "t": "Défaut de réseau ou mauvaise réception. Vérifiez la carte SIM et l’antenne, et coupez brièvement l’alimentation du module. Le module est 2G, la carte doit donc avoir accès à la 2G."
+    },
+    "r4": {
+      "p": "Trois clignotements, répétés",
+      "t": "Problème de SIM ou de PIN. Le code doit être 1234 ou désactivé."
+    },
+    "r5": {
+      "p": "Clignotement rapide",
+      "t": "Bloqué par une erreur système. Maintenez le bouton enfoncé 3 secondes. Sinon, le module doit aller à l’atelier."
+    },
+    "r6": {
+      "p": "Allumé en continu",
+      "t": "Le chauffage est allumé."
+    },
+    "r7": {
+      "p": "Aucun clignotement",
+      "t": "L’affichage d’état est désactivé. Maintenez le bouton enfoncé au moins 5 secondes pour l’activer."
+    },
+    "r8": {
+      "p": "Clignote, mais pas de réponse par SMS",
+      "t": "Vérifiez le solde de la SIM et que la confirmation est activée. Le manuel écrit la commande ASPONSE."
+    }
   }
 }

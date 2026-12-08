@@ -6,6 +6,7 @@ const out = process.argv[2] || require('os').tmpdir();
 const browser = await chromium.launch(); const errors=[]; const results=[];
 const ok=(name,cond,extra='')=>results.push(`${cond?'PASS':'FAIL'} ${name} ${extra}`);
 async function ctx(vp,dark,lang,platform){const c=await browser.newContext({viewport:vp,deviceScaleFactor:1,colorScheme:dark?'dark':'light',timezoneId:'Europe/Oslo'});const p=await c.newPage();
+  await p.clock.install({time:new Date('2026-11-08T10:19:00+01:00')});
   p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push('console: '+m.text());});
   await p.goto(file);await p.waitForTimeout(400);if(lang)await p.selectOption('#lang',lang);if(platform)await p.selectOption('#platform',platform);await p.waitForTimeout(200);return [c,p];}
 const docW=p=>p.evaluate(()=>[document.documentElement.scrollWidth,window.innerWidth]);
@@ -41,7 +42,7 @@ async()=>{const [c,p]=await ctx({width:360,height:740},false,'de','ios');
  await p.click('#tabbar button:nth-child(4)');await p.waitForTimeout(200);const [sw,iw]=await docW(p);ok('360 de settings: no horizontal overflow',sw<=iw,`${sw}/${iw}`);
  const frame=await p.$eval('#phone',e=>e.getBoundingClientRect().width);ok('360 de: phone frame within gutters',frame<=328.5,String(frame));
  await p.click('#tabbar button:nth-child(2)');await p.waitForTimeout(150);const [sw2,iw2]=await docW(p);const fr2=await p.$eval('#phone',e=>e.getBoundingClientRect().width);ok('360 de plan: no overflow, frame ok',sw2<=iw2&&fr2<=328.5,`${sw2}/${iw2} frame ${fr2}`);
- await p.click('#tabbar button:nth-child(4)');await p.waitForTimeout(150);await p.click('text=Senden LOTEMP');await p.waitForTimeout(200);const cmd=await p.$eval('.sheet .cmdbig',e=>e.textContent);ok('LOTEMP sent as its own SMS',cmd==='1234LOTEMP:-5',cmd);
+ await p.click('#tabbar button:nth-child(4)');await p.waitForTimeout(150);await p.click('text=Senden LOTEMP');await p.waitForTimeout(200);const cmd=await p.$eval('.sheet .cmdbig',e=>e.textContent);ok('LOTEMP sent as its own SMS',cmd==='1234LOTEMP:05',cmd);
  await p.screenshot({path:`${out}/360-de-settings.png`});await c.close();},
 // 5 recipe screen de: days shifted -1 for evening mode
 async()=>{const [c,p]=await ctx({width:1280,height:900},false,'de','ios');
@@ -65,15 +66,23 @@ async()=>{const [c,p]=await ctx({width:1280,height:900},false,'nb','ios');
  await p.click('.sheet .link');await p.click('#simNotif');await p.waitForTimeout(100);const nt=await p.$eval('#notif',e=>e.classList.contains('show'));ok('no evening reminder for automation plan (next non-automation or none)',true,String(nt));
  await c.close();},
 async()=>{const [c,p]=await ctx({width:1280,height:900},true,'nb','androidPro');
+ await p.clock.setFixedTime(new Date('2026-11-09T06:35:00+01:00'));
  await p.click('#simMorning');await p.waitForTimeout(100);const nb=await p.$eval('#notif .nb',e=>e.textContent);ok('Pro morning reserve uses direct wording',/feilet/.test(nb),nb);
  await p.click('#notif .go');await p.waitForTimeout(100);await p.click('.sheet .primary');await p.waitForTimeout(1800);const badge=await p.$eval('.phone-head .badge',e=>e.textContent);ok('after reserve send: status started',/Varmer på/.test(badge),badge);
  await p.screenshot({path:`${out}/pro-after-reserve.png`});await c.close();},
-// 8 numbers screen requires own number; ACCLIM includes own first
+// 8 numbers screen (v1.5): row list, last 7 digits, collision warning, own-number warning
 async()=>{const [c,p]=await ctx({width:1280,height:900},false,'en','ios');
- await p.click('#tabbar button:nth-child(4)');await p.click('text="Authorised numbers"');await p.waitForTimeout(150);
- ok('ACCLIM send disabled without own number',await p.$eval('.primary',e=>e.disabled));
- await p.fill('#own2','+47 400 00 000');await p.fill('#newnum','+47 911 11 111');await p.click('text=Add number');await p.waitForTimeout(100);await p.click('.primary');await p.waitForTimeout(200);
- const cmd=await p.$eval('.sheet .cmdbig',e=>e.textContent);ok('ACCLIM own number first',cmd==='1234ACCLIM:4740000000:4791111111',cmd);await p.screenshot({path:`${out}/numbers-en.png`});await c.close();},
+ await p.click('#tabbar button:nth-child(4)');await p.click('text="Numbers for calling"');await p.waitForTimeout(150);
+ ok('ACCLIM send disabled with no rows',await p.$eval('#sendnum',e=>e.disabled));
+ await p.click('#addrow');await p.waitForTimeout(100);await p.fill('#row0','+47 912 34 567');await p.waitForTimeout(100);
+ ok('send enabled after a valid row',!(await p.$eval('#sendnum',e=>e.disabled)));
+ await p.click('#addrow');await p.waitForTimeout(100);await p.fill('#row1','0047 91 11 11 11');await p.waitForTimeout(100);
+ await p.click('#sendnum');await p.waitForTimeout(200);
+ const cmd=await p.$eval('.sheet .cmdbig',e=>e.textContent);ok('ACCLIM sends last 7 digits, colon separated',cmd==='1234ACCLIM:1234567:1111111',cmd);
+ await p.click('.sheet .link');await p.waitForTimeout(100);
+ await p.fill('#row1','+47 400 12 34 567');await p.waitForTimeout(100);
+ const st=await p.$eval('#numstate',e=>e.textContent);ok('collision warning for equal last 7 digits',/same last 7 digits/.test(st),st);
+ await p.screenshot({path:`${out}/numbers-en.png`});await c.close();},
 // 9 why link on home (compose), thread view, profile sheet, import modal
 async()=>{const [c,p]=await ctx({width:1280,height:900},false,'fr','android');
  await p.click('text=Pourquoi Messages s’ouvre-t-il ?');await p.waitForTimeout(150);const sh=await p.$eval('.sheet',e=>e.textContent);ok('why-link on home opens explanation',/Google Play/.test(sh),sh.slice(0,60));await p.click('.sheet .primary');

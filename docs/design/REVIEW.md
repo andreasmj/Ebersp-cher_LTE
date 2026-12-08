@@ -291,3 +291,32 @@ Reviewerens konklusjon: klar for brukerens egen review av designløsning og mock
 (versjonsrad, `skip_dates` i §13/README, reserve-tekst i simuleringsknappen) er rettet i samme commit.
 De åpne spørsmålene i DESIGN §15 (svartekster, ACCLIM-format, modulens klokke) krever fysisk enhet
 før implementering, som dokumentet selv sier.
+
+## 12. Versjon 1.5: manual og enhetsmålinger (8. desember 2026)
+
+Brukeren leverte sin egen manual (EasyStart GSM, versjon 11/2015) og målte svar fra den ekte modulen
+(en 2G-enhet med firmware 10.3.0). Dette rettet flere antakelser i v1.0–v1.4. Endringene er **ikke** gjennomgått av en
+uavhengig reviewer ennå; de dekkes av 112 automatiserte sjekker.
+
+**Rettet mot manualen**
+- SMS virker fra alle numre. Registrering av nummer (`ACCLIM`) gjelder bare samtaler. Appen krever ikke
+  lenger «Ditt nummer» og sier at modulens nummer fungerer som et passord (DESIGN §3.1, §11, §16).
+- `ACCLIM` sender de siste 7 sifrene. Mockupen har en radliste med advarsel om like siste 7 sifre.
+- Kjøretid settes med `1234TIMER1:XXX` (001–999, 000 kontinuerlig, standard 60 min), ikke på varmerens styreenhet.
+  Standard i appen er 60 min, med «Send til modulen» og advarsel ved 0.
+- `STATUS` gir driftstilstand og batterispenning, `SERVICE` gir feilkoder. Nye: `NBANK` (alarmnumre),
+  `LOTEMP`/`HITEMP` med to sifre og `:OFF`.
+- Stavemåten `ASPONSE` står i manualen. Brukerens `ARESPONSE` ga ingen respons. Ingen rename.
+- Blinkekoder fra manualen: ett blink hvert 2. sekund er klar, ett i sekundet er forhåndsprogrammert start.
+  Tidligere tekst om at ett blink i sekundet betyr klar var feil.
+
+**Nye funksjoner**
+- F14: teller på låseskjerm og klokke (Live Activity på iPhone, kronometervarsel på Android), fjernes ved
+  STOP eller når kjøretiden er over, og kan sveipes bort (DESIGN §3.6, §10). Mockupen viser lås-skjerm og klokke.
+- F15: feilsøking i appen med knappens blinkekoder i 8 språk.
+- Batterispenning og temperatur fra STATUS vises på Hjem, med advarsel ved lav spenning.
+- Android Pro sender STATUS automatisk etter START og STOP, siden modulen ikke svarte på selve kommandoen.
+- Butikk-byggene for iPhone og Android er hovedmålet (brukeren bygger med Expo fra VS Code). Android Pro er valgfritt.
+
+**Åpne punkter** er samlet i DESIGN §15 og research 01 (kvittering, klokke, STATUS under gange, TIMER1-test, negative
+temperaturalarmer, hvilken klokke brukeren har).

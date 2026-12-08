@@ -55,7 +55,9 @@
     "moveStart": "Change time",
     "stopHint": "Stops the heater and clears any scheduled start",
     "runsUntil": "Runs until {time}",
-    "rearmPending": "{command} is sent again {when}"
+    "rearmPending": "{command} is sent again {when}",
+    "battery": "Battery {volt} V",
+    "batteryLow": "Low battery"
   },
   "sheet": {
     "title": "Send SMS",
@@ -70,7 +72,9 @@
       "stop": "Stops the heater and clears any scheduled start.",
       "startAt": "Starts the heater at {time}. The module keeps the time itself.",
       "temp": "Asks the module for the temperature.",
-      "status": "Asks the module for its status."
+      "status": "Asks the module for its status.",
+      "service": "Shows fault codes and the status of inputs and outputs.",
+      "timer": "Stores the run time in the module."
     },
     "sentDirect": "Sent directly",
     "delivered": "Delivered",
@@ -78,7 +82,8 @@
     "stopWarning": "STOP also clears the scheduled start at {time}.",
     "rearm": "Send {command} again afterwards",
     "slotWarning": "The module remembers only one scheduled start. {new} replaces {old} ({name}, {when}).",
-    "rearmLater": "Remind me to send {old} again afterwards"
+    "rearmLater": "Remind me to send {old} again afterwards",
+    "garageWarning": "Do not use the heater in a garage or at a petrol station."
   },
   "plan": {
     "title": "Plan a start",
@@ -193,7 +198,7 @@
     "pin": "Module PIN",
     "pinHelp": "Used only for configuration commands. Default 1234.",
     "ack": "Confirmation SMS from module",
-    "numbers": "Authorised numbers",
+    "numbers": "Numbers for calling",
     "tempAlarm": "Temperature alarm",
     "clear": "Clear fault codes",
     "reset": "Factory reset",
@@ -210,14 +215,14 @@
     "vehicleName": "Name",
     "eveningTime": "Time the evening before",
     "heaterRuntime": "Heater run time",
-    "heaterRuntimeHelp": "Set on the heater’s own control unit (EasyStart Timer/Select). The app uses it for warnings and to expire the status.",
+    "heaterRuntimeHelp": "Default 60 minutes. 1–999, and 0 is continuous operation. Stored in the module and used by the app for warnings and the timer.",
     "simValidUntil": "SIM card valid until",
     "simHelp": "Reminder 7 days before.",
     "readReplies": "Read replies from module",
     "readRepliesHelpIos": "Needs one Shortcuts automation: “When I get a message from the module → Open URL varmestart://reply”. The app shows the recipe.",
     "readRepliesHelpPro": "The Pro version reads replies from the module’s number automatically.",
     "pinChange": "Change PIN",
-    "numbersHelp": "Your own number is always included. All numbers are re-sent on every change. Max 5.",
+    "numbersHelp": "Only needed to call the module. SMS works from any number. The module stores the last 7 digits, up to 5 numbers, and all numbers are re-sent on every change.",
     "addNumber": "Add number",
     "tempAlarmLow": "Alert below",
     "tempAlarmHigh": "Alert above",
@@ -227,10 +232,24 @@
     "resetConfirm": "The module loses all settings, including authorised numbers. Are you sure?",
     "automationGuide": "Shortcuts recipe",
     "ownNumber": "Your number",
-    "ownNumberHelp": "Your number as registered in the module. Used in Authorised numbers.",
+    "ownNumberHelp": "Optional. Only used to warn if your number is missing from the calling list.",
     "profileCall": "Eberspächer EasyStart Call (PIN based)",
     "profileCustom": "Custom",
-    "importHelp": "Choose a JSON backup from Files. Coming in phase 2."
+    "importHelp": "Choose a JSON backup from Files. Coming in phase 2.",
+    "runtimeSend": "Send to module",
+    "runtimeContinuousWarn": "Continuous operation: the heater runs until you send STOP.",
+    "numbersLast7": "Sent as {preview}",
+    "numbersCollision": "Two numbers share the same last 7 digits.",
+    "numbersMissingOwn": "Your own number is not included.",
+    "numbersShort": "At least 7 digits.",
+    "alarmNumbers": "Alarm numbers",
+    "alarmNumbersHelp": "The numbers the temperature alarm is sent to. The module stores the last 7 digits, up to 5.",
+    "faultCodes": "Show fault codes",
+    "troubleshoot": "Troubleshooting: the button blinks",
+    "live": "Show timer on lock screen and watch",
+    "liveHelp": "iPhone: Live Activity, shown on Apple Watch from iOS 18. Android: notification with a timer.",
+    "autoStatus": "Confirm automatically with STATUS",
+    "autoStatusHelp": "The module does not always reply to START and STOP. The app sends STATUS a few seconds later."
   },
   "onboarding": {
     "welcome": {
@@ -244,12 +263,13 @@
       "title": "Module phone number",
       "body": "The number of the SIM card in the module. Your own number must be registered in the module for it to respond.",
       "field": "Number",
-      "sim": "Two SIM cards? Messages must send from the number registered in the module.",
-      "register": "The first number is registered by the installer or with ACCLIM from an already registered number."
+      "sim": "Two SIM cards? The reply comes to the line you send from.",
+      "register": "SMS works from any number. You do not need to store your number in the module.",
+      "secret": "The module’s number works like a password. Do not share it."
     },
     "test": {
       "title": "Test the connection",
-      "body": "Send STATUS to the module and check that it replies in Messages.",
+      "body": "Send STATUS to the module and check that it replies in Messages. The module is 2G, so the card needs 2G access.",
       "cta": "Send STATUS"
     },
     "done": {
@@ -332,5 +352,55 @@
     "reply3": "Choose “Run Immediately”",
     "done": "I have created the automation",
     "note": "When the schedule changes, the app shows a new recipe."
+  },
+  "live": {
+    "title": "Heater is on",
+    "startsIn": "Starts in {time}",
+    "on": "On for {time}",
+    "left": "{time} left",
+    "continuous": "Continuous operation",
+    "done": "Done",
+    "dismiss": "Dismiss",
+    "assumed": "assumed",
+    "idle": "No active timer. It appears when the heater has been started.",
+    "lock": "Lock screen",
+    "watch": "Watch"
+  },
+  "help": {
+    "title": "Troubleshooting",
+    "intro": "How to read the function button on the module.",
+    "note": "The codes come from the EasyStart GSM manual, version 11/2015.",
+    "r1": {
+      "p": "One blink every 2 seconds",
+      "t": "Ready for use."
+    },
+    "r2": {
+      "p": "One blink every second",
+      "t": "The heater is pre-programmed to start."
+    },
+    "r3": {
+      "p": "Two blinks, repeated",
+      "t": "Network fault or poor reception. Check the SIM card and antenna, and power the module off briefly. The module is 2G, so the card needs 2G access."
+    },
+    "r4": {
+      "p": "Three blinks, repeated",
+      "t": "SIM or PIN problem. The code must be 1234 or turned off."
+    },
+    "r5": {
+      "p": "Rapid blinking",
+      "t": "Blocked by a system fault. Hold the button for 3 seconds. If that does not help, the module needs a workshop."
+    },
+    "r6": {
+      "p": "Steady light",
+      "t": "The heater is on."
+    },
+    "r7": {
+      "p": "No blinking",
+      "t": "Status display is off. Hold the button for at least 5 seconds to turn it on."
+    },
+    "r8": {
+      "p": "Blinks, but no SMS reply",
+      "t": "Check the SIM balance and that confirmations are on. The manual spells the command ASPONSE."
+    }
   }
 }

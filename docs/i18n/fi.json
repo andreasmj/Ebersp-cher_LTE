@@ -55,7 +55,9 @@
     "moveStart": "Muuta aikaa",
     "stopHint": "Pysäyttää lämmittimen ja poistaa ajastetun käynnistyksen",
     "runsUntil": "Käy klo {time} asti",
-    "rearmPending": "{command} lähetetään uudelleen {when}"
+    "rearmPending": "{command} lähetetään uudelleen {when}",
+    "battery": "Akku {volt} V",
+    "batteryLow": "Akku heikko"
   },
   "sheet": {
     "title": "Lähetä tekstiviesti",
@@ -70,7 +72,9 @@
       "stop": "Pysäyttää lämmittimen ja poistaa mahdollisen ajastetun käynnistyksen.",
       "startAt": "Käynnistää lämmittimen klo {time}. Moduuli pitää ajan itse.",
       "temp": "Kysyy moduulilta lämpötilan.",
-      "status": "Kysyy moduulin tilan."
+      "status": "Kysyy moduulin tilan.",
+      "service": "Näyttää vikakoodit sekä tulojen ja lähtöjen tilan.",
+      "timer": "Tallentaa käyntiajan moduuliin."
     },
     "sentDirect": "Lähetetty suoraan",
     "delivered": "Toimitettu",
@@ -78,7 +82,8 @@
     "stopWarning": "STOP poistaa myös ajastetun käynnistyksen klo {time}.",
     "rearm": "Lähetä {command} uudelleen jälkeenpäin",
     "slotWarning": "Moduuli muistaa vain yhden ajastetun käynnistyksen. {new} korvaa komennon {old} ({name}, {when}).",
-    "rearmLater": "Muistuta lähettämään {old} uudelleen jälkeenpäin"
+    "rearmLater": "Muistuta lähettämään {old} uudelleen jälkeenpäin",
+    "garageWarning": "Älä käytä lämmitintä autotallissa tai huoltoasemalla."
   },
   "plan": {
     "title": "Ajasta käynnistys",
@@ -193,7 +198,7 @@
     "pin": "Moduulin PIN",
     "pinHelp": "Käytetään vain asetuskomentoihin. Oletus 1234.",
     "ack": "Vahvistusviesti moduulilta",
-    "numbers": "Valtuutetut numerot",
+    "numbers": "Soittonumerot",
     "tempAlarm": "Lämpötilahälytys",
     "clear": "Poista vikakoodit",
     "reset": "Tehdasasetukset",
@@ -210,14 +215,14 @@
     "vehicleName": "Nimi",
     "eveningTime": "Kellonaika edellisenä iltana",
     "heaterRuntime": "Lämmittimen käyntiaika",
-    "heaterRuntimeHelp": "Asetetaan lämmittimen omasta ohjaimesta (EasyStart Timer/Select). Sovellus käyttää sitä varoituksiin ja tilan vanhentamiseen.",
+    "heaterRuntimeHelp": "Oletus 60 minuuttia. 1–999, ja 0 on jatkuva käyttö. Tallennetaan moduuliin, ja sovellus käyttää sitä varoituksiin ja laskuriin.",
     "simValidUntil": "SIM-kortti voimassa",
     "simHelp": "Muistutus 7 päivää ennen.",
     "readReplies": "Lue moduulin vastaukset",
     "readRepliesHelpIos": "Vaatii yhden Pikakomennot-automaation: ”Kun saan viestin moduulilta → Avaa URL varmestart://reply”. Sovellus näyttää ohjeen.",
     "readRepliesHelpPro": "Pro-versio lukee moduulin numerosta tulevat vastaukset automaattisesti.",
     "pinChange": "Vaihda PIN",
-    "numbersHelp": "Oma numerosi on aina mukana. Kaikki numerot lähetetään uudelleen jokaisessa muutoksessa. Enintään 5.",
+    "numbersHelp": "Tarvitaan vain moduulille soittamiseen. Tekstiviesti toimii miltä tahansa numerolta. Moduuli tallentaa 7 viimeistä numeroa, enintään 5 numeroa, ja kaikki numerot lähetetään uudelleen jokaisessa muutoksessa.",
     "addNumber": "Lisää numero",
     "tempAlarmLow": "Hälytä alle",
     "tempAlarmHigh": "Hälytä yli",
@@ -227,10 +232,24 @@
     "resetConfirm": "Moduuli menettää kaikki asetukset, myös valtuutetut numerot. Oletko varma?",
     "automationGuide": "Ohje Pikakomennoille",
     "ownNumber": "Oma numerosi",
-    "ownNumberHelp": "Numerosi, joka on rekisteröity moduuliin. Käytetään valtuutetuissa numeroissa.",
+    "ownNumberHelp": "Valinnainen. Käytetään vain varoittamaan, jos numerosi puuttuu soittolistasta.",
     "profileCall": "Eberspächer EasyStart Call (PIN-pohjainen)",
     "profileCustom": "Mukautettu",
-    "importHelp": "Valitse JSON-varmuuskopio Tiedostot-sovelluksesta. Tulossa vaiheessa 2."
+    "importHelp": "Valitse JSON-varmuuskopio Tiedostot-sovelluksesta. Tulossa vaiheessa 2.",
+    "runtimeSend": "Lähetä moduulille",
+    "runtimeContinuousWarn": "Jatkuva käyttö: lämmitin käy, kunnes lähetät STOP.",
+    "numbersLast7": "Lähetetään muodossa {preview}",
+    "numbersCollision": "Kahdella numerolla on samat 7 viimeistä numeroa.",
+    "numbersMissingOwn": "Oma numerosi ei ole mukana.",
+    "numbersShort": "Vähintään 7 numeroa.",
+    "alarmNumbers": "Hälytysnumerot",
+    "alarmNumbersHelp": "Numerot, joihin lämpötilahälytys lähetetään. Moduuli tallentaa 7 viimeistä numeroa, enintään 5.",
+    "faultCodes": "Näytä vikakoodit",
+    "troubleshoot": "Vianetsintä: painike vilkkuu",
+    "live": "Näytä laskuri lukitusnäytöllä ja kellossa",
+    "liveHelp": "iPhone: Live Activity, näkyy Apple Watchissa iOS 18:sta alkaen. Android: ilmoitus laskurilla.",
+    "autoStatus": "Vahvista automaattisesti STATUSilla",
+    "autoStatusHelp": "Moduuli ei aina vastaa komentoihin START ja STOP. Sovellus lähettää STATUS-komennon muutaman sekunnin kuluttua."
   },
   "onboarding": {
     "welcome": {
@@ -244,12 +263,13 @@
       "title": "Moduulin puhelinnumero",
       "body": "Moduulin SIM-kortin numero. Oman numerosi on oltava rekisteröity moduuliin, jotta se vastaa.",
       "field": "Numero",
-      "sim": "Kaksi SIM-korttia? Viestien on lähdettävä numerosta, joka on rekisteröity moduuliin.",
-      "register": "Ensimmäisen numeron rekisteröi asentaja tai se tehdään ACCLIM-komennolla jo rekisteröidystä numerosta."
+      "sim": "Kaksi SIM-korttia? Vastaus tulee linjalle, josta lähetät.",
+      "register": "Tekstiviesti toimii miltä tahansa numerolta. Numeroasi ei tarvitse tallentaa moduuliin.",
+      "secret": "Moduulin numero toimii kuin salasana. Älä jaa sitä."
     },
     "test": {
       "title": "Testaa yhteys",
-      "body": "Lähetä STATUS moduulille ja tarkista, että se vastaa Viesteihin.",
+      "body": "Lähetä STATUS moduulille ja tarkista, että se vastaa Viesteihin. Moduuli on 2G, joten kortin on tuettava 2G:tä.",
       "cta": "Lähetä STATUS"
     },
     "done": {
@@ -332,5 +352,55 @@
     "reply3": "Valitse ”Suorita heti”",
     "done": "Olen luonut automaation",
     "note": "Kun ohjelma muuttuu, sovellus näyttää uuden ohjeen."
+  },
+  "live": {
+    "title": "Lämmitin on päällä",
+    "startsIn": "Käynnistyy {time} kuluttua",
+    "on": "Päällä {time}",
+    "left": "{time} jäljellä",
+    "continuous": "Jatkuva käyttö",
+    "done": "Valmis",
+    "dismiss": "Poista",
+    "assumed": "oletettu",
+    "idle": "Ei aktiivista laskuria. Se näkyy, kun lämmitin on käynnistetty.",
+    "lock": "Lukitusnäyttö",
+    "watch": "Kello"
+  },
+  "help": {
+    "title": "Vianetsintä",
+    "intro": "Näin luet moduulin toimintopainiketta.",
+    "note": "Koodit ovat EasyStart GSM:n käyttöohjeesta, versio 11/2015.",
+    "r1": {
+      "p": "Yksi vilkaisu 2 sekunnin välein",
+      "t": "Käyttövalmis."
+    },
+    "r2": {
+      "p": "Yksi vilkaisu sekunnin välein",
+      "t": "Lämmitin on ohjelmoitu käynnistymään."
+    },
+    "r3": {
+      "p": "Kaksi vilkaisua, toistuvasti",
+      "t": "Verkkovika tai heikko kuuluvuus. Tarkista SIM-kortti ja antenni, ja katkaise moduulin virta hetkeksi. Moduuli on 2G, joten kortin on tuettava 2G:tä."
+    },
+    "r4": {
+      "p": "Kolme vilkaisua, toistuvasti",
+      "t": "SIM- tai PIN-ongelma. Koodin on oltava 1234 tai pois päältä."
+    },
+    "r5": {
+      "p": "Nopea vilkkuminen",
+      "t": "Järjestelmävika on lukinnut moduulin. Pidä painiketta painettuna 3 sekuntia. Ellei se auta, moduuli on vietävä huoltoon."
+    },
+    "r6": {
+      "p": "Palaa jatkuvasti",
+      "t": "Lämmitin on päällä."
+    },
+    "r7": {
+      "p": "Ei vilkkumista",
+      "t": "Tilanäyttö on pois päältä. Ota se käyttöön pitämällä painiketta painettuna vähintään 5 sekuntia."
+    },
+    "r8": {
+      "p": "Vilkkuu, mutta ei tekstiviestivastausta",
+      "t": "Tarkista SIM-kortin saldo ja että kuittaus on päällä. Ohjeessa komento kirjoitetaan ASPONSE."
+    }
   }
 }

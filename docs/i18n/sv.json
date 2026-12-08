@@ -55,7 +55,9 @@
     "moveStart": "Ändra tid",
     "stopHint": "Stoppar värmaren och raderar planerad start",
     "runsUntil": "Går till {time}",
-    "rearmPending": "{command} skickas på nytt {when}"
+    "rearmPending": "{command} skickas på nytt {when}",
+    "battery": "Batteri {volt} V",
+    "batteryLow": "Lågt batteri"
   },
   "sheet": {
     "title": "Skicka SMS",
@@ -70,7 +72,9 @@
       "stop": "Stoppar värmaren och raderar eventuell planerad start.",
       "startAt": "Startar värmaren kl. {time}. Modulen håller tiden själv.",
       "temp": "Frågar modulen om temperaturen.",
-      "status": "Frågar modulen om status."
+      "status": "Frågar modulen om status.",
+      "service": "Visar felkoder och status på in- och utgångar.",
+      "timer": "Sparar körtiden i modulen."
     },
     "sentDirect": "Skickat direkt",
     "delivered": "Levererat",
@@ -78,7 +82,8 @@
     "stopWarning": "STOP raderar även planerad start {time}.",
     "rearm": "Skicka {command} på nytt efteråt",
     "slotWarning": "Modulen minns bara en planerad start. {new} ersätter {old} ({name}, {when}).",
-    "rearmLater": "Påminn mig om att skicka {old} på nytt efteråt"
+    "rearmLater": "Påminn mig om att skicka {old} på nytt efteråt",
+    "garageWarning": "Använd inte värmaren i garage eller på bensinstation."
   },
   "plan": {
     "title": "Planera start",
@@ -193,7 +198,7 @@
     "pin": "Modulens PIN",
     "pinHelp": "Används bara för konfigurationskommandon. Standard 1234.",
     "ack": "Bekräftelse-SMS från modulen",
-    "numbers": "Behöriga nummer",
+    "numbers": "Nummer för samtal",
     "tempAlarm": "Temperaturlarm",
     "clear": "Radera felkoder",
     "reset": "Fabriksinställning",
@@ -210,14 +215,14 @@
     "vehicleName": "Namn",
     "eveningTime": "Klockslag kvällen före",
     "heaterRuntime": "Värmarens körtid",
-    "heaterRuntimeHelp": "Ställs in på värmarens egen manöverenhet (EasyStart Timer/Select). Appen använder den för varningar och för att låta status löpa ut.",
+    "heaterRuntimeHelp": "Standard 60 minuter. 1–999, och 0 är kontinuerlig drift. Sparas i modulen och används av appen för varningar och räknaren.",
     "simValidUntil": "SIM-kortet giltigt till",
     "simHelp": "Påminnelse 7 dagar före.",
     "readReplies": "Läs svar från modulen",
     "readRepliesHelpIos": "Kräver en Kortkommandon-automation: ”När jag får ett meddelande från modulen → Öppna URL varmestart://reply”. Appen visar receptet.",
     "readRepliesHelpPro": "Pro-versionen läser svar från modulens nummer automatiskt.",
     "pinChange": "Ändra PIN",
-    "numbersHelp": "Ditt eget nummer är alltid med. Alla nummer skickas på nytt vid ändring. Max 5.",
+    "numbersHelp": "Behövs bara för att ringa till modulen. SMS fungerar från alla nummer. Modulen sparar de sista 7 siffrorna, högst 5 nummer, och alla nummer skickas på nytt vid varje ändring.",
     "addNumber": "Lägg till nummer",
     "tempAlarmLow": "Varna under",
     "tempAlarmHigh": "Varna över",
@@ -227,10 +232,24 @@
     "resetConfirm": "Modulen förlorar alla inställningar, även behöriga nummer. Är du säker?",
     "automationGuide": "Recept för Kortkommandon",
     "ownNumber": "Ditt nummer",
-    "ownNumberHelp": "Ditt nummer som är registrerat i modulen. Används i Behöriga nummer.",
+    "ownNumberHelp": "Valfritt. Används bara för att varna om ditt nummer saknas i samtalslistan.",
     "profileCall": "Eberspächer EasyStart Call (PIN-baserad)",
     "profileCustom": "Egen",
-    "importHelp": "Välj en JSON-säkerhetskopia från Filer. Kommer i fas 2."
+    "importHelp": "Välj en JSON-säkerhetskopia från Filer. Kommer i fas 2.",
+    "runtimeSend": "Skicka till modulen",
+    "runtimeContinuousWarn": "Kontinuerlig drift: värmaren går tills du skickar STOP.",
+    "numbersLast7": "Skickas som {preview}",
+    "numbersCollision": "Två nummer har samma sista 7 siffror.",
+    "numbersMissingOwn": "Ditt eget nummer är inte med.",
+    "numbersShort": "Minst 7 siffror.",
+    "alarmNumbers": "Larmnummer",
+    "alarmNumbersHelp": "Numren som temperaturlarmet skickas till. Modulen sparar de sista 7 siffrorna, högst 5.",
+    "faultCodes": "Visa felkoder",
+    "troubleshoot": "Felsökning: knappen blinkar",
+    "live": "Visa räknare på låsskärm och klocka",
+    "liveHelp": "iPhone: Live Activity, visas på Apple Watch från iOS 18. Android: notis med räknare.",
+    "autoStatus": "Bekräfta automatiskt med STATUS",
+    "autoStatusHelp": "Modulen svarar inte alltid på START och STOP. Appen skickar STATUS efter några sekunder."
   },
   "onboarding": {
     "welcome": {
@@ -244,12 +263,13 @@
       "title": "Modulens telefonnummer",
       "body": "Numret till SIM-kortet i modulen. Ditt eget nummer måste vara registrerat i modulen för att den ska svara.",
       "field": "Nummer",
-      "sim": "Två SIM-kort? Meddelanden måste skicka från numret som är registrerat i modulen.",
-      "register": "Det första numret registreras av installatören eller med ACCLIM från ett redan registrerat nummer."
+      "sim": "Två SIM-kort? Svaret kommer till den linje du skickar från.",
+      "register": "SMS fungerar från alla nummer. Du behöver inte spara ditt nummer i modulen.",
+      "secret": "Modulens nummer fungerar som ett lösenord. Dela det inte."
     },
     "test": {
       "title": "Testa anslutningen",
-      "body": "Skicka STATUS till modulen och se att den svarar i Meddelanden.",
+      "body": "Skicka STATUS till modulen och se att den svarar i Meddelanden. Modulen är 2G, så kortet måste ha 2G-tillgång.",
       "cta": "Skicka STATUS"
     },
     "done": {
@@ -332,5 +352,55 @@
     "reply3": "Välj ”Kör direkt”",
     "done": "Jag har skapat automationen",
     "note": "När planen ändras visar appen ett nytt recept."
+  },
+  "live": {
+    "title": "Värmaren är på",
+    "startsIn": "Startar om {time}",
+    "on": "På i {time}",
+    "left": "{time} kvar",
+    "continuous": "Kontinuerlig drift",
+    "done": "Klart",
+    "dismiss": "Ta bort",
+    "assumed": "antagen",
+    "idle": "Ingen aktiv räknare. Den visas när värmaren har startats.",
+    "lock": "Låsskärm",
+    "watch": "Klocka"
+  },
+  "help": {
+    "title": "Felsökning",
+    "intro": "Så läser du funktionsknappen på modulen.",
+    "note": "Koderna kommer från bruksanvisningen för EasyStart GSM, version 11/2015.",
+    "r1": {
+      "p": "Ett blink var 2:a sekund",
+      "t": "Klar för användning."
+    },
+    "r2": {
+      "p": "Ett blink varje sekund",
+      "t": "Värmaren är förprogrammerad för start."
+    },
+    "r3": {
+      "p": "Två blink, upprepat",
+      "t": "Nätverksfel eller begränsad mottagning. Kontrollera SIM-kort och antenn och gör modulen strömlös en kort stund. Modulen är 2G, så kortet måste ha 2G-tillgång."
+    },
+    "r4": {
+      "p": "Tre blink, upprepat",
+      "t": "Problem med SIM eller PIN. Koden måste vara 1234 eller avaktiverad."
+    },
+    "r5": {
+      "p": "Snabba blink",
+      "t": "Blockerad av ett systemfel. Håll knappen intryckt i 3 sekunder. Hjälper det inte måste modulen till verkstad."
+    },
+    "r6": {
+      "p": "Lyser fast",
+      "t": "Värmaren är påslagen."
+    },
+    "r7": {
+      "p": "Inga blink",
+      "t": "Statusvisningen är avstängd. Håll knappen intryckt i minst 5 sekunder för att slå på den."
+    },
+    "r8": {
+      "p": "Blinkar, men inget SMS-svar",
+      "t": "Kontrollera saldot på SIM-kortet och att kvittensen är på. Bruksanvisningen skriver kommandot ASPONSE."
+    }
   }
 }

@@ -8,7 +8,7 @@ const ok=(name,cond,extra='')=>results.push(`${cond?'PASS':'FAIL'} ${name} ${ext
 function nextMonday(h,m){const d=new Date();d.setDate(d.getDate()+((8-d.getDay())%7||7));d.setHours(h,m,0,0);return d;}
 async function ctx(vp,lang,platform,fixedTime){const c=await browser.newContext({viewport:vp,deviceScaleFactor:1,timezoneId:'Europe/Oslo'});const p=await c.newPage();
   p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push('console: '+m.text());});
-  if(fixedTime){await p.clock.install({time:fixedTime});}
+  await p.clock.install({time:fixedTime||new Date('2026-11-08T10:19:00+01:00')});
   await p.goto(file);await p.waitForTimeout(300);if(lang)await p.selectOption('#lang',lang);if(platform)await p.selectOption('#platform',platform);await p.waitForTimeout(150);return [c,p];}
 const card=p=>p.$eval('.card',e=>e.textContent);
 const blocks=[

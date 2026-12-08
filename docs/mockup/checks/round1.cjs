@@ -6,6 +6,7 @@ const out = process.argv[2] || require('os').tmpdir();
 const browser = await chromium.launch(); const errors=[]; const results=[];
 const ok=(name,cond,extra='')=>results.push(`${cond?'PASS':'FAIL'} ${name} ${extra}`);
 async function ctx(vp,dark,lang,platform){const c=await browser.newContext({viewport:vp,deviceScaleFactor:1,colorScheme:dark?'dark':'light',timezoneId:'Europe/Oslo'});const p=await c.newPage();
+  await p.clock.install({time:new Date('2026-11-08T10:19:00+01:00')});
   p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push('console: '+m.text());});
   await p.goto(file);await p.waitForTimeout(400);if(lang)await p.selectOption('#lang',lang);if(platform)await p.selectOption('#platform',platform);await p.waitForTimeout(200);return [c,p];}
 const inView=async(p,sel)=>p.evaluate(s=>{const e=document.querySelector(s);if(!e)return 'missing';const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=window.innerHeight?'in':`out(top=${Math.round(r.top)},bottom=${Math.round(r.bottom)},vh=${window.innerHeight})`;},sel);
@@ -80,7 +81,7 @@ async()=>{const [c,p]=await ctx({width:1280,height:900},false,'nb','ios');
  await p.click('#simEmpty');await p.waitForTimeout(200);const s=await p.$eval('#screen',e=>e.textContent);ok('empty state rendered',/Legg inn modulens nummer/.test(s));
  await p.screenshot({path:`${out}/empty-state.png`});await c.close();},
 async()=>{const [c,p]=await ctx({width:1280,height:900},false,'de','ios');await p.click('#tabbar button:nth-child(4)');await p.waitForTimeout(150);await p.screenshot({path:`${out}/settings-de.png`});
- await p.selectOption('#lang','fr');await p.click('text=Numéros autorisés');await p.waitForTimeout(150);await p.screenshot({path:`${out}/numbers-fr.png`});await c.close();},
+ await p.selectOption('#lang','fr');await p.click('text=Numéros pour appeler');await p.waitForTimeout(150);await p.screenshot({path:`${out}/numbers-fr.png`});await c.close();},
 async()=>{const [c,p]=await ctx({width:1280,height:900},true,'fi','ios');await p.click('#tabbar button:nth-child(3)');await p.waitForTimeout(150);await p.click('.rowbtn');await p.waitForTimeout(150);await p.screenshot({path:`${out}/edit-fi-dark.png`});await c.close();},
 async()=>{const [c,p]=await ctx({width:1280,height:900},false,'sv','android');await p.click('#tabbar button:nth-child(3)');await p.waitForTimeout(150);await p.screenshot({path:`${out}/sched-sv.png`});await c.close();},
 ];

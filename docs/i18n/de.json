@@ -55,7 +55,9 @@
     "moveStart": "Zeit ändern",
     "stopHint": "Stoppt die Heizung und löscht einen geplanten Start",
     "runsUntil": "Läuft bis {time}",
-    "rearmPending": "{command} wird {when} erneut gesendet"
+    "rearmPending": "{command} wird {when} erneut gesendet",
+    "battery": "Batterie {volt} V",
+    "batteryLow": "Batterie schwach"
   },
   "sheet": {
     "title": "SMS senden",
@@ -70,7 +72,9 @@
       "stop": "Stoppt die Heizung und löscht einen geplanten Start.",
       "startAt": "Startet die Heizung um {time}. Das Modul hält die Zeit selbst ein.",
       "temp": "Fragt das Modul nach der Temperatur.",
-      "status": "Fragt das Modul nach seinem Status."
+      "status": "Fragt das Modul nach seinem Status.",
+      "service": "Zeigt Fehlercodes und den Status der Ein- und Ausgänge.",
+      "timer": "Speichert die Laufzeit im Modul."
     },
     "sentDirect": "Direkt gesendet",
     "delivered": "Zugestellt",
@@ -78,7 +82,8 @@
     "stopWarning": "STOP löscht auch den geplanten Start um {time}.",
     "rearm": "{command} danach erneut senden",
     "slotWarning": "Das Modul merkt sich nur einen geplanten Start. {new} ersetzt {old} ({name}, {when}).",
-    "rearmLater": "Mich danach erinnern, {old} erneut zu senden"
+    "rearmLater": "Mich danach erinnern, {old} erneut zu senden",
+    "garageWarning": "Heizung nicht in der Garage oder an der Tankstelle benutzen."
   },
   "plan": {
     "title": "Start planen",
@@ -193,7 +198,7 @@
     "pin": "PIN des Moduls",
     "pinHelp": "Nur für Konfigurationsbefehle. Standard 1234.",
     "ack": "Bestätigungs-SMS vom Modul",
-    "numbers": "Berechtigte Nummern",
+    "numbers": "Nummern zum Anrufen",
     "tempAlarm": "Temperaturalarm",
     "clear": "Fehlercodes löschen",
     "reset": "Werkseinstellungen",
@@ -210,14 +215,14 @@
     "vehicleName": "Name",
     "eveningTime": "Uhrzeit am Vorabend",
     "heaterRuntime": "Laufzeit der Heizung",
-    "heaterRuntimeHelp": "Wird am Bedienelement der Heizung (EasyStart Timer/Select) eingestellt. Die App nutzt sie für Warnungen und lässt den Status danach ablaufen.",
+    "heaterRuntimeHelp": "Standard 60 Minuten. 1–999, und 0 bedeutet Dauerbetrieb. Wird im Modul gespeichert und von der App für Warnungen und den Zähler genutzt.",
     "simValidUntil": "SIM-Karte gültig bis",
     "simHelp": "Erinnerung 7 Tage vorher.",
     "readReplies": "Antworten des Moduls lesen",
     "readRepliesHelpIos": "Braucht eine Kurzbefehle-Automation: „Wenn ich eine Nachricht vom Modul erhalte → URL öffnen varmestart://reply“. Die App zeigt die Anleitung.",
     "readRepliesHelpPro": "Die Pro-Version liest Antworten von der Nummer des Moduls automatisch.",
     "pinChange": "PIN ändern",
-    "numbersHelp": "Deine eigene Nummer ist immer dabei. Bei jeder Änderung werden alle Nummern neu gesendet. Maximal 5.",
+    "numbersHelp": "Nur nötig, um das Modul anzurufen. SMS funktioniert von jeder Nummer. Das Modul speichert die letzten 7 Ziffern, höchstens 5 Nummern, und alle Nummern werden bei jeder Änderung neu gesendet.",
     "addNumber": "Nummer hinzufügen",
     "tempAlarmLow": "Warnen unter",
     "tempAlarmHigh": "Warnen über",
@@ -227,10 +232,24 @@
     "resetConfirm": "Das Modul verliert alle Einstellungen, auch die berechtigten Nummern. Bist du sicher?",
     "automationGuide": "Anleitung für Kurzbefehle",
     "ownNumber": "Deine Nummer",
-    "ownNumberHelp": "Deine im Modul registrierte Nummer. Wird bei den berechtigten Nummern verwendet.",
+    "ownNumberHelp": "Optional. Dient nur als Warnung, falls deine Nummer in der Anrufliste fehlt.",
     "profileCall": "Eberspächer EasyStart Call (PIN-basiert)",
     "profileCustom": "Benutzerdefiniert",
-    "importHelp": "Wähle eine JSON-Sicherung aus Dateien. Kommt in Phase 2."
+    "importHelp": "Wähle eine JSON-Sicherung aus Dateien. Kommt in Phase 2.",
+    "runtimeSend": "An Modul senden",
+    "runtimeContinuousWarn": "Dauerbetrieb: Die Heizung läuft, bis du STOP sendest.",
+    "numbersLast7": "Wird gesendet als {preview}",
+    "numbersCollision": "Zwei Nummern haben dieselben letzten 7 Ziffern.",
+    "numbersMissingOwn": "Deine eigene Nummer fehlt.",
+    "numbersShort": "Mindestens 7 Ziffern.",
+    "alarmNumbers": "Alarmnummern",
+    "alarmNumbersHelp": "Die Nummern, an die der Temperaturalarm gesendet wird. Das Modul speichert die letzten 7 Ziffern, höchstens 5.",
+    "faultCodes": "Fehlercodes anzeigen",
+    "troubleshoot": "Fehlersuche: Die Taste blinkt",
+    "live": "Zähler auf Sperrbildschirm und Uhr anzeigen",
+    "liveHelp": "iPhone: Live-Aktivität, ab iOS 18 auch auf der Apple Watch. Android: Mitteilung mit Zähler.",
+    "autoStatus": "Automatisch mit STATUS bestätigen",
+    "autoStatusHelp": "Das Modul antwortet nicht immer auf START und STOP. Die App sendet nach einigen Sekunden STATUS."
   },
   "onboarding": {
     "welcome": {
@@ -244,12 +263,13 @@
       "title": "Telefonnummer des Moduls",
       "body": "Die Nummer der SIM-Karte im Modul. Deine eigene Nummer muss im Modul registriert sein, damit es antwortet.",
       "field": "Nummer",
-      "sim": "Zwei SIM-Karten? Nachrichten muss von der Nummer senden, die im Modul registriert ist.",
-      "register": "Die erste Nummer registriert der Einbaubetrieb oder du per ACCLIM von einer bereits registrierten Nummer."
+      "sim": "Zwei SIM-Karten? Die Antwort kommt auf der Leitung an, von der du sendest.",
+      "register": "SMS funktioniert von jeder Nummer. Du musst deine Nummer nicht im Modul speichern.",
+      "secret": "Die Nummer des Moduls wirkt wie ein Passwort. Gib sie nicht weiter."
     },
     "test": {
       "title": "Verbindung testen",
-      "body": "Sende STATUS an das Modul und prüfe, ob es in Nachrichten antwortet.",
+      "body": "Sende STATUS an das Modul und prüfe, ob es in Nachrichten antwortet. Das Modul ist 2G, die Karte braucht also 2G-Zugang.",
       "cta": "STATUS senden"
     },
     "done": {
@@ -332,5 +352,55 @@
     "reply3": "„Sofort ausführen“ wählen",
     "done": "Ich habe die Automation angelegt",
     "note": "Wenn sich der Plan ändert, zeigt die App eine neue Anleitung."
+  },
+  "live": {
+    "title": "Heizung ist an",
+    "startsIn": "Startet in {time}",
+    "on": "Seit {time} an",
+    "left": "Noch {time}",
+    "continuous": "Dauerbetrieb",
+    "done": "Fertig",
+    "dismiss": "Entfernen",
+    "assumed": "angenommen",
+    "idle": "Kein aktiver Zähler. Er erscheint, wenn die Heizung gestartet wurde.",
+    "lock": "Sperrbildschirm",
+    "watch": "Uhr"
+  },
+  "help": {
+    "title": "Fehlersuche",
+    "intro": "So liest du die Funktionstaste am Modul.",
+    "note": "Die Codes stammen aus der Anleitung zur EasyStart GSM, Version 11/2015.",
+    "r1": {
+      "p": "Ein Blinken alle 2 Sekunden",
+      "t": "Betriebsbereit."
+    },
+    "r2": {
+      "p": "Ein Blinken pro Sekunde",
+      "t": "Die Heizung ist für einen Start vorprogrammiert."
+    },
+    "r3": {
+      "p": "Zweimal Blinken, wiederholt",
+      "t": "Netzwerkfehler oder schlechter Empfang. SIM-Karte und Antenne prüfen und das Modul kurz stromlos machen. Das Modul ist 2G, die Karte braucht also 2G-Zugang."
+    },
+    "r4": {
+      "p": "Dreimal Blinken, wiederholt",
+      "t": "SIM- oder PIN-Problem. Der Code muss 1234 sein oder abgeschaltet."
+    },
+    "r5": {
+      "p": "Schnelles Blinken",
+      "t": "Durch einen Systemfehler gesperrt. Die Taste 3 Sekunden gedrückt halten. Hilft das nicht, muss das Modul in die Werkstatt."
+    },
+    "r6": {
+      "p": "Leuchtet dauerhaft",
+      "t": "Die Heizung ist an."
+    },
+    "r7": {
+      "p": "Kein Blinken",
+      "t": "Die Statusanzeige ist aus. Die Taste mindestens 5 Sekunden gedrückt halten, um sie einzuschalten."
+    },
+    "r8": {
+      "p": "Blinkt, aber keine SMS-Antwort",
+      "t": "Guthaben der SIM-Karte prüfen und ob die Bestätigung an ist. Die Anleitung schreibt den Befehl ASPONSE."
+    }
   }
 }
