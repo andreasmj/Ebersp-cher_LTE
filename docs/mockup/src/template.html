@@ -315,6 +315,7 @@ details[open] summary{margin-bottom:8px}
         <button id="simNotif">Påminnelse kvelden før</button>
         <button id="simMorning">Morgen-reserve</button>
         <button id="simReply">Svar fra modulen</button>
+        <button id="simDrift">Klokkeavvik i modulen</button>
         <button id="simEmpty">Tom tilstand (uten nummer)</button>
         <button id="simReset">Nullstill demo</button>
       </div>
@@ -326,14 +327,14 @@ details[open] summary{margin-bottom:8px}
           <tr><th>SMS</th><th>Effekt</th><th>Brukes av</th></tr>
           <tr><td><code>START</code></td><td>Starter varmeren nå</td><td>Start-knapp, morgen-reserve, «ved starttid»</td></tr>
           <tr><td><code>STOP</code></td><td>Stopper varmeren og sletter planlagt start</td><td>Stopp, Avbryt, Hopp over etter sending</td></tr>
-          <tr><td><code>START0630</code></td><td>Starter 06:30 (innen 24 t), modulen holder tiden</td><td>Planlegg, Faste dager kvelden før</td></tr>
+          <tr><td><code>START0630</code></td><td>Starter 06:30 (innen 24 t), modulen holder tiden. Målt kvittering: «Message Executed: START1907 (Time is now 19:02. Starting at 19:07.)»</td><td>Planlegg, Faste dager kvelden før</td></tr>
           <tr><td><code>TEMP</code></td><td>Temperatur i modulen. Målt svar: «Temperature: 0.0C»</td><td>Hurtigknapp Temperatur</td></tr>
           <tr><td><code>STATUS</code></td><td>Driftstilstand, temperatur og batterispenning. Målt svar på fire linjer</td><td>Hurtigknapp Status, test i oppsett, auto-bekreftelse (Pro)</td></tr>
           <tr><td><code>SUMMER</code> / <code>WINTER</code></td><td>Ventilasjon / varme</td><td>Innstillinger → Varmer → Modus</td></tr>
           <tr><td><code>CLEAR</code></td><td>Sletter feilkoder</td><td>Avansert</td></tr>
           <tr><td><code>SERVICE</code></td><td>Feilkoder og status på inn- og utganger</td><td>Avansert → Vis feilkoder</td></tr>
           <tr><td><code>1234TIMER1:060</code></td><td>Kjøretid 001–999 min, 000 er kontinuerlig. Standard 60</td><td>Innstillinger → Varmer</td></tr>
-          <tr><td><code>1234ASPONSE:ON</code></td><td>SMS-kvittering på. Stavemåten er fra manualen, fabrikk ON</td><td>Avansert</td></tr>
+          <tr><td><code>1234ASPONSE:ON</code></td><td>SMS-kvittering på. Var AV på brukerens enhet. START og STOP svarer «Message Executed: …» først etter dette</td><td>Avansert</td></tr>
           <tr><td><code>1234ACCLIM:1234567:7654321</code></td><td>Numre for oppringing: siste 7 sifre, maks 5, alle på nytt. SMS virker uten</td><td>Avansert → Numre for oppringing</td></tr>
           <tr><td><code>1234NBANK:1234567</code></td><td>Alarmnumre: siste 7 sifre, 1–5</td><td>Avansert → Alarmnumre</td></tr>
           <tr><td><code>1234LOTEMP:05</code> / <code>1234HITEMP:25</code></td><td>Temperaturalarm under/over, to sifre. <code>:OFF</code> slår av</td><td>Avansert → Temperaturalarm</td></tr>
@@ -499,6 +500,7 @@ function rOnb2(){const v=S.vehicle;const form=el('div',{class:'stack',style:'mar
     el('div',{class:'onb-actions'},el('button',{class:'primary',disabled:!hasNumber(),onclick:()=>go('onb3')},t('onboarding.next')),el('button',{class:'ghost',onclick:()=>go('onb1')},t('onboarding.back'))));}
 function rOnb3(){return onbShell(3,t('onboarding.test.title'),t('onboarding.test.body'),el('div',{class:'art',html:ICON.status}),[
   el('button',{class:'primary',onclick:()=>openSheet({cmd:'STATUS',explainKey:'status',onDone:()=>go('onb4')})},t('onboarding.test.cta')),
+  el('button',{class:'secondary',id:'onbAck',onclick:()=>openSheet({cmd:S.settings.pin+'ASPONSE:ON',custom:t('settings.ackHelp'),force:true,onDone:()=>{S.settings.ack=true;}})},t('onboarding.test.ack')),
   el('button',{class:'ghost',onclick:()=>go('onb4')},t('onboarding.skip'))]);}
 function rOnb4(){return onbShell(4,t('onboarding.done.title'),t('onboarding.done.body'),el('div',{class:'art',html:ICON.flame}),[
   el('button',{class:'primary',onclick:()=>{S.onboarded=true;go('home');}},t('onboarding.done.cta'))]);}
@@ -542,6 +544,7 @@ function rHome(){const out=[];
   const mc=el('div',{class:'card'},el('h3',{},t('home.lastReply')));
   if(canReadReplies()&&S.lastReply){mc.append(el('div',{class:'row'},el('div',{class:'big num'},S.lastReply.temp.toFixed(1)+' °C'),el('div',{class:'hint'},t('home.temperature')+' · '+fmtTime(S.lastReply.at))));
     if(S.lastReply.volt){const low=S.lastReply.volt<11.8;mc.append(el('div',{class:low?'warnline':'hint',style:'margin-top:4px'},t('home.battery',{volt:S.lastReply.volt.toFixed(2)})+(low?' · '+t('home.batteryLow'):'')));}}
+  if(canReadReplies()&&S.moduleClock){const dr=Math.abs(S.moduleClock.drift)>=2;mc.append(el('div',{class:dr?'warnline':'hint',style:'margin-top:4px'},t('home.moduleClock',{time:S.moduleClock.text})+(dr?' · '+t('home.clockDrift',{min:Math.abs(S.moduleClock.drift)}):'')));}
   mc.append(el('div',{class:'hint',style:'margin-top:6px'},canReadReplies()?(S.lastConfirmedAt?t('home.lastConfirmed',{when:describeAgo(S.lastConfirmedAt)}):t('home.neverConfirmed')):(S.lastSentAt?t('home.lastSent',{when:describeAgo(S.lastSentAt)}):'')));
   if(!canReadReplies())mc.append(el('button',{class:'link',onclick:openThread},t('home.openMessages')+' ›'));
   if(S.settings.simValidUntil){const d=new Date(S.settings.simValidUntil);const days=Math.round((d-now())/86400000);if(days<=7)mc.append(el('div',{class:'warnline'},t('settings.simValidUntil')+' '+fmtDate(d)));}
@@ -680,7 +683,7 @@ function rSettings(){const st=S.settings;const canDirect=S.platform==='androidPr
       item(t('settings.seasonMode'),null,st.season==='winter'?t('settings.winter'):t('settings.summer'),()=>{const nxt=st.season==='winter'?'summer':'winter';openSheet({cmd:nxt.toUpperCase(),custom:nxt==='winter'?t('settings.winter'):t('settings.summer'),force:true,onDone:()=>{st.season=nxt;}});})),
     el('div',{class:'section-title'},t('settings.advanced')),
     el('div',{class:'list'},el('div',{class:'item'},el('div',{class:'lab'},t('settings.pin'),el('small',{},t('settings.pinHelp'))),S.pinEdit?el('input',{type:'password',id:'pin',value:st.pin,inputmode:'numeric',maxlength:'4',autocomplete:'off',onchange:e=>{st.pin=(e.target.value||'1234').replace(/\D/g,'').slice(0,4)||'1234';S.pinEdit=false;render();}}):el('button',{class:'ghost',onclick:()=>{S.pinEdit=true;render();}},t('settings.pinChange'))),
-      el('div',{class:'item'},el('div',{class:'lab'},t('settings.ack'),el('small',{},el('code',{class:'cmd'},st.pin+'ASPONSE:'+(st.ack?'ON':'OFF')))),el('button',{class:'switch',role:'switch','aria-checked':st.ack?'true':'false','aria-label':t('settings.ack'),onclick:()=>{const v=!st.ack;openSheet({cmd:st.pin+'ASPONSE:'+(v?'ON':'OFF'),custom:t('settings.ack'),force:true,onDone:()=>{st.ack=v;}});}})),
+      el('div',{class:'item'},el('div',{class:'lab'},t('settings.ack'),el('small',{},el('code',{class:'cmd'},st.pin+'ASPONSE:'+(st.ack?'ON':'OFF'))),el('small',{},t('settings.ackHelp'))),el('button',{class:'switch',role:'switch','aria-checked':st.ack?'true':'false','aria-label':t('settings.ack'),onclick:()=>{const v=!st.ack;openSheet({cmd:st.pin+'ASPONSE:'+(v?'ON':'OFF'),custom:t('settings.ack'),force:true,onDone:()=>{st.ack=v;}});}})),
       item(t('settings.numbers'),null,'<code class="cmd">'+st.pin+'ACCLIM:…</code>',()=>{S.numMode='call';go('numbers');}),
       item(t('settings.alarmNumbers'),null,'<code class="cmd">'+st.pin+'NBANK:…</code>',()=>{S.numMode='alarm';go('numbers');}),
       el('div',{class:'item'},el('div',{class:'lab',style:'flex:1'},t('settings.tempAlarm'),el('div',{class:'alarmgrid'},
@@ -786,7 +789,7 @@ function sendPending(){const p=S.pending;if(!p)return;ensurePhoneVisible();
 function finish(p,res,mode,cancelled){sheetLayer.classList.remove('show');sheetLayer.innerHTML='';
   addLog({dir:'out',cmd:p.cmd,mode,res,confirmed:false});S.pending=null;
   if(!cancelled){S.lastSentAt=now();applyCommand(p.cmd);if(p.onDone)p.onDone({rearm:p.rearmChecked});toast(res==='unknown'?t('log.unknown'):res==='delivered'?t('sheet.delivered'):t('sheet.osSent'));
-    if(p.cmd==='STATUS'||p.cmd==='TEMP')setTimeout(()=>simulateReply(p.cmd),1800);
+    if(p.cmd==='STATUS'||p.cmd==='TEMP'||(S.settings.ack&&/^(START|STOP)/.test(p.cmd)))setTimeout(()=>simulateReply(p.cmd),1800);
     else if(S.platform==='androidPro'&&S.settings.mode==='direct'&&S.settings.autoStatus&&/^(START|STOP)/.test(p.cmd))setTimeout(autoStatus,1500);}
   else{toast(t('log.cancelled'));if(p.onCancel)p.onCancel();}
   if(S.screen==='onb3'&&!cancelled)go('onb4');else render();}
@@ -796,13 +799,20 @@ function applyCommand(cmd){const n=now();if(/^START/.test(cmd))S.liveDismissed=f
 function replyText(cmd){const st=effectiveStatus();
   if(cmd==='STATUS')return 'Heater: '+(st.kind==='started'?'Running':'Stopped')+'\nAux output: OFF\nTemperature: 0.0C\nBattery voltage: 12.71V';
   if(cmd==='TEMP')return 'Temperature: 0.0C';
-  return null; // START, STOP, STARTXXXX: ingen svar målt på enheten
+  if(!S.settings.ack)return null; // uten ASPONSE svarer ikke modulen på START, STOP og STARTXXXX
+  const n=now(),hm=pad(n.getHours())+':'+pad(n.getMinutes());
+  if(cmd==='STOP')return 'Message Executed: STOP';
+  const m=cmd.match(/^START(\d\d)(\d\d)$/);
+  if(m)return 'Message Executed: '+cmd+' (Time is now '+hm+'. Starting at '+m[1]+':'+m[2]+'.)\nTemperature: 0.0C';
+  if(cmd==='START')return 'Message Executed: START'; // ikke målt, antatt format
+  return null; // programmeringskommandoer gir ingen svar
 }
 function autoStatus(){if(S.platform!=='androidPro')return;addLog({dir:'out',cmd:'STATUS',mode:'direct',res:'delivered',confirmed:false});setTimeout(()=>simulateReply('STATUS'),700);render();}
 function simulateReply(cmd){const txt=replyText(cmd);if(!txt)return;
   if(!canReadReplies()){toast(t('home.replyInMessages'));return;}
   addLog({dir:'in',cmd:txt,res:'reply'});const last=S.log.find(e=>e.dir==='out'&&e.cmd===cmd);if(last)last.confirmed=true;S.lastConfirmedAt=now();
-  const m=txt.match(/Temperature:\s*(-?[\d.]+)C/),v=txt.match(/Battery voltage:\s*([\d.]+)V/);
+  const m=txt.match(/Temperature:\s*(-?[\d.]+)C/),v=txt.match(/Battery voltage:\s*([\d.]+)V/),tm=txt.match(/Time is now (\d\d):(\d\d)/);
+  if(tm){const n=now();let d=(+tm[1]*60+ +tm[2])-(n.getHours()*60+n.getMinutes());if(d>720)d-=1440;if(d<-720)d+=1440;S.moduleClock={text:tm[1]+':'+tm[2],drift:d,at:n};}
   S.lastReply={temp:m?+m[1]:(S.lastReply?S.lastReply.temp:0),volt:v?+v[1]:(S.lastReply?S.lastReply.volt:null),at:now()};
   const st=effectiveStatus();const run=/Heater:\s*Running/i.test(txt);
   if(cmd==='STATUS'&&st.kind==='started'&&!run)S.status={kind:'stopped',at:now(),confirmed:true};
@@ -901,6 +911,7 @@ const platSel=$('#platform');platSel.value=S.platform;platSel.addEventListener('
 function closeAll(){closeSheet();os.className='os';os.innerHTML='';notif.classList.remove('show');hideToast();}
 $('#simNotif').addEventListener('click',showNotif);
 $('#simMorning').addEventListener('click',showMorning);
+$('#simDrift').addEventListener('click',()=>{const n=now();const x=new Date(n.getTime()+7*60000);S.moduleClock={text:pad(x.getHours())+':'+pad(x.getMinutes()),drift:7,at:n};if(!canReadReplies())toast(t('home.replyInMessages'));render();});
 $('#simReply').addEventListener('click',()=>{simulateReply(S.lastCmd&&replyText(S.lastCmd)?S.lastCmd:'STATUS');render();});
 $('#simEmpty').addEventListener('click',()=>{closeAll();S.vehicle.national='';S.screen='home';render();});
 $('#simReset').addEventListener('click',()=>{const l=S.lang,p=S.platform;closeAll();S=defaults();S.lang=l;S.platform=p;applyPlatformDefaults();seedLog();S.screen='onb1';S.onboarded=false;render();});

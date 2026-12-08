@@ -57,7 +57,9 @@
     "runsUntil": "Käy klo {time} asti",
     "rearmPending": "{command} lähetetään uudelleen {when}",
     "battery": "Akku {volt} V",
-    "batteryLow": "Akku heikko"
+    "batteryLow": "Akku heikko",
+    "moduleClock": "Moduulin kello {time}",
+    "clockDrift": "Poikkeaa puhelimesta {min} min."
   },
   "sheet": {
     "title": "Lähetä tekstiviesti",
@@ -249,7 +251,8 @@
     "live": "Näytä laskuri lukitusnäytöllä ja kellossa",
     "liveHelp": "iPhone: Live Activity, näkyy Apple Watchissa iOS 18:sta alkaen. Android: ilmoitus laskurilla.",
     "autoStatus": "Vahvista automaattisesti STATUSilla",
-    "autoStatusHelp": "Moduuli ei aina vastaa komentoihin START ja STOP. Sovellus lähettää STATUS-komennon muutaman sekunnin kuluttua."
+    "autoStatusHelp": "Kun kuittaus on pois päältä, moduuli ei vastaa komentoihin START ja STOP. Sovellus lähettää silloin STATUS-komennon muutaman sekunnin kuluttua.",
+    "ackHelp": "Ilman kuittausta moduuli ei vastaa komentoihin START ja STOP. STATUS ja TEMP vastaavat aina."
   },
   "onboarding": {
     "welcome": {
@@ -270,7 +273,8 @@
     "test": {
       "title": "Testaa yhteys",
       "body": "Lähetä STATUS moduulille ja tarkista, että se vastaa Viesteihin. Moduuli on 2G, joten kortin on tuettava 2G:tä.",
-      "cta": "Lähetä STATUS"
+      "cta": "Lähetä STATUS",
+      "ack": "Ota kuittaus käyttöön (ASPONSE)"
     },
     "done": {
       "title": "Valmis!",

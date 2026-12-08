@@ -57,7 +57,9 @@
     "runsUntil": "Går till {time}",
     "rearmPending": "{command} skickas på nytt {when}",
     "battery": "Batteri {volt} V",
-    "batteryLow": "Lågt batteri"
+    "batteryLow": "Lågt batteri",
+    "moduleClock": "Modulens klocka {time}",
+    "clockDrift": "Avviker {min} min från telefonen."
   },
   "sheet": {
     "title": "Skicka SMS",
@@ -249,7 +251,8 @@
     "live": "Visa räknare på låsskärm och klocka",
     "liveHelp": "iPhone: Live Activity, visas på Apple Watch från iOS 18. Android: notis med räknare.",
     "autoStatus": "Bekräfta automatiskt med STATUS",
-    "autoStatusHelp": "Modulen svarar inte alltid på START och STOP. Appen skickar STATUS efter några sekunder."
+    "autoStatusHelp": "När kvittens är av svarar modulen inte på START och STOP. Appen skickar då STATUS efter några sekunder.",
+    "ackHelp": "Utan kvittens svarar modulen inte på START och STOP. STATUS och TEMP svarar alltid."
   },
   "onboarding": {
     "welcome": {
@@ -270,7 +273,8 @@
     "test": {
       "title": "Testa anslutningen",
       "body": "Skicka STATUS till modulen och se att den svarar i Meddelanden. Modulen är 2G, så kortet måste ha 2G-tillgång.",
-      "cta": "Skicka STATUS"
+      "cta": "Skicka STATUS",
+      "ack": "Slå på kvittens (ASPONSE)"
     },
     "done": {
       "title": "Klart!",

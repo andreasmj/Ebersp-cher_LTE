@@ -1,6 +1,6 @@
 # EasyStart GSM – SMS-protokoll
 
-Status 8. desember 2026: **verifisert mot brukerens manual og brukerens enhet.**
+Status 8. desember 2026, oppdatert etter siste testrunde: **verifisert mot brukerens manual og brukerens enhet.**
 Primærkilder, i denne rekkefølgen:
 1. «Bruksanvisning EasyStart GSM», Eberspächer Sverige, versjon 11/2015 (PDF levert av brukeren,
    også publisert hos stsab.com). Kalt «manualen» under.
@@ -70,17 +70,22 @@ Koden 1234 står trykt som del av kommandoen. Manualen nevner ingen kommando for
 | `STATUS` | `Heater: Stopped` / `Aux output: OFF` / `Temperature: 0.0C` / `Battery voltage: 12.71V` (fire linjer) |
 | `TEMP` | `Temperature: 0.0C` |
 | feilskrevet kommando | `Unknown Message!` |
-| `START0830` | Ingen svar |
-| `STOP` | Ikke notert |
+| `START0830` og `STOP`, kvittering AV | Ingen svar |
 | `1234ARESPONSE:ON` | Ingen svar. Brukeren skrev `ARESPONSE`, manualen skriver `ASPONSE` |
+| `1234ASPONSE:ON` | Ingen svar, men kvitteringene kom etterpå |
+| `START1907` klokken 19:02, kvittering PÅ | `Message Executed: START1907 (Time is now 19:02. Starting at 19:07.)` og `Temperature: 24.0C` |
+| `STOP`, kvittering PÅ | `Message Executed: STOP` |
 
-Tolkning, ikke bekreftet:
-- STATUS og TEMP er spørringer og svarer uten kvittering slått på.
-- Manualen sier at kvittering er ON fra fabrikk, men START0830 ga ingen svar. Enten er den slått av,
-  eller så er den påvirket av stavemåten. Test `1234ASPONSE:ON` slik det står i manualen.
-- `Temperature: 0.0C` begge ganger kan bety at det ikke er koblet en temperaturføler, eller at
-  det faktisk var 0 grader. Test ved en annen temperatur.
+Tolkning:
+- **Kvittering var AV på brukerens enhet.** STATUS og TEMP er spørringer og svarer alltid. Etter at
+  `1234ASPONSE:ON` var sendt, svarer modulen på START, STOP og STARTXXXX med `Message Executed: …`.
+  Selve programmeringskommandoen gir ingen svar. Manualens fabrikkverdi ON stemte altså ikke her.
+- **Modulens klokke er riktig.** Kvitteringen viste `Time is now 19:02` da klokken var 19:02. Kilden er
+  ikke dokumentert, trolig nettet, men verdien var nøyaktig.
+- **Temperaturføler virker.** 24,0 grader i siste test mot 0,0 grader i en tidligere test. Temperaturen
+  følger med i STARTXXXX-kvitteringen. Om STOP-kvitteringen også har en temperaturlinje er ikke notert.
 - STATUS gir batterispenning, som appen kan vise og advare om.
+- Svaret på `START` uten klokkeslett er ikke målt. Antatt `Message Executed: START`.
 
 ## Funksjonsknappen
 
@@ -131,12 +136,10 @@ Appen skal kunne bytte kommandoprofil, men EasyStart GSM er standard.
 
 ## Må fortsatt verifiseres på enheten
 
-- [ ] `1234ASPONSE:ON` med manualens stavemåte, og deretter om `START`, `STOP` og `START0830` gir svar.
-- [ ] Eksakt tekst i svar på `START`, `STOP` og `STARTXXXX` (manualen sier at STARTXXXX svarer med starttid og aktuell tid).
+- [ ] Eksakt tekst i svaret på `START` uten klokkeslett, og om STOP-svaret har en temperaturlinje.
 - [ ] Hva `STATUS` svarer når varmeren går (`Heater: Running`?) og under forhåndsprogrammert start.
 - [ ] Kommandoen for kjøretid: `1234TIMER1:XXX` med tre sifre. Test `1234TIMER1:030` og les `STATUS`.
-- [ ] Hvor modulen får klokken fra. Manualen sier ingenting. Test ved å sende start om tre minutter.
-- [ ] Om `Temperature: 0.0C` skyldes manglende føler.
+- [ ] Hvor modulen får klokken fra. Tiden var riktig i testen, men kilden er ikke dokumentert (nett eller intern klokke), og dermed ikke hvordan den oppfører seg ved sommertid.
 - [ ] Om `LOTEMP` godtar negative verdier og om `LOTEMP` og `HITEMP` kan stå i samme SMS.
 - [ ] Om `START` under aktiv `STARTXXXX` sletter forhåndsprogrammeringen.
 - [ ] Sommertid: hva skjer med `STARTXXXX` sendt kvelden før et skifte.

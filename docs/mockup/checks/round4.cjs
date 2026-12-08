@@ -61,14 +61,38 @@ async()=>{const [c,p]=await ctx({width:1280,height:900},'nb','androidPro');
  const log=await p.$$eval('.event code',e=>e.map(x=>x.textContent).join('|'));ok('STATUS reply is the measured 4-line format',/Heater: Stopped · Aux output: OFF · Temperature: 0\.0C · Battery voltage: 12\.71V/.test(log),log.slice(0,200));
  await c.close();},
 async()=>{const [c,p]=await ctx({width:1280,height:900},'nb','androidPro');
- await p.click('.bigbtn');await p.waitForTimeout(200);await p.click('.sheet .primary');await p.waitForTimeout(5200);
- let ev=await p.$$eval('.event code',e=>e.map(x=>x.textContent));ok('Pro auto-sends STATUS after START and gets Heater: Running',ev.includes('STATUS')&&ev.some(x=>/Heater: Running/.test(x)),ev.join('|').slice(0,200));
- ok('no reply is invented for START itself',!ev.some(x=>/Heater started|Start \d\d:\d\d set/.test(x)));
+ await p.click('.bigbtn');await p.waitForTimeout(200);await p.click('.sheet .primary');await p.waitForTimeout(4200);
+ const ev=await p.$$eval('.event code',e=>e.map(x=>x.textContent));
+ ok('ack ON: START is confirmed by «Message Executed: START» (no extra STATUS)',ev.some(x=>/Message Executed: START$/.test(x))&&ev.filter(x=>x==='STATUS').length===0,ev.join('|').slice(0,200));
+ ok('status becomes bekreftet from the confirmation',/bekreftet/.test(await p.$eval('.phone-head .badge',e=>e.textContent)));
+ ok('no invented reply texts',!ev.some(x=>/Heater started|Start \d\d:\d\d set/.test(x)));
  await c.close();},
 async()=>{const [c,p]=await ctx({width:1280,height:900},'nb','androidPro');
- await p.click('#tabbar button:nth-child(4)');await p.click('button.switch[aria-label="Bekreft automatisk med STATUS"]');await p.waitForTimeout(100);
+ await p.click('.quick button:nth-child(1)');await p.waitForTimeout(200);await p.click('.sheet .primary');await p.waitForTimeout(4200);
+ const ev=await p.$$eval('.event code',e=>e.map(x=>x.textContent));
+ ok('STARThhmm confirmation has the measured format with module time',ev.some(x=>/Message Executed: START1049 \(Time is now 10:19\. Starting at 10:49\.\) · Temperature: 0\.0C/.test(x)),ev.join('|').slice(0,260));
+ ok('Home shows the module clock from the confirmation',/Modulens klokke 10:19/.test(await p.$eval('#screen',e=>e.textContent)));
+ await p.click('#simDrift');await p.waitForTimeout(150);
+ ok('clock drift warning at 7 minutes',/Avviker 7 min fra telefonen/.test(await p.$eval('#screen',e=>e.textContent)));
+ await c.close();},
+async()=>{const [c,p]=await ctx({width:1280,height:900},'nb','androidPro');
+ await p.click('#tabbar button:nth-child(4)');await p.click('button.switch[aria-label="Bekreftelses-SMS fra modulen"]');await p.waitForTimeout(150);await p.click('.sheet .primary');await p.waitForTimeout(2400);
+ ok('ack switched off via ASPONSE:OFF',/ASPONSE:OFF/.test(await p.$eval('#screen',e=>e.textContent)));
  await p.click('#tabbar button:nth-child(1)');await p.click('.bigbtn');await p.waitForTimeout(200);await p.click('.sheet .primary');await p.waitForTimeout(5200);
- const ev=await p.$$eval('.event code',e=>e.map(x=>x.textContent));ok('auto STATUS can be switched off (only the seeded STATUS remains)',ev.filter(x=>x==='STATUS').length===1&&ev[0]==='START',ev.join('|').slice(0,200));
+ const ev=await p.$$eval('.event code',e=>e.map(x=>x.textContent));
+ ok('ack OFF: app sends STATUS itself and gets Heater: Running',ev.filter(x=>x==='STATUS').length===1&&ev.some(x=>/Heater: Running/.test(x))&&!ev.some(x=>/Message Executed: START$/.test(x)),ev.join('|').slice(0,240));
+ await c.close();},
+async()=>{const [c,p]=await ctx({width:1280,height:900},'nb','androidPro');
+ await p.click('#tabbar button:nth-child(4)');await p.click('button.switch[aria-label="Bekreftelses-SMS fra modulen"]');await p.waitForTimeout(150);await p.click('.sheet .primary');await p.waitForTimeout(2400);
+ await p.click('button.switch[aria-label="Bekreft automatisk med STATUS"]');await p.waitForTimeout(100);
+ await p.click('#tabbar button:nth-child(1)');await p.click('.bigbtn');await p.waitForTimeout(200);await p.click('.sheet .primary');await p.waitForTimeout(5200);
+ const ev=await p.$$eval('.event code',e=>e.map(x=>x.textContent));
+ ok('ack OFF and auto STATUS OFF: nothing confirms START',ev.filter(x=>x==='STATUS').length===0&&!ev.some(x=>/Message Executed|Heater: Running/.test(x)),ev.join('|').slice(0,240));
+ await c.close();},
+async()=>{const [c,p]=await ctx({width:1280,height:900},'nb','ios');
+ await p.click('#simReset');await p.waitForTimeout(150);await p.click('text=Neste');await p.waitForTimeout(100);await p.click('text=Neste');await p.waitForTimeout(100);
+ ok('onboarding step 3 offers to turn on confirmations',await p.$('#onbAck')!==null);
+ await p.click('#onbAck');await p.waitForTimeout(200);const cmd=await p.$eval('.sheet .cmdbig',e=>e.textContent);ok('onboarding ack sends 1234ASPONSE:ON',cmd==='1234ASPONSE:ON',cmd);
  await c.close();},
 // 4 alarms (two digits, OFF), SERVICE, NBANK, garage hint, help screen
 async()=>{const [c,p]=await ctx({width:1280,height:900},'nb','ios');

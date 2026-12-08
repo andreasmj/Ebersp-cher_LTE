@@ -3,7 +3,7 @@
 Arbeidstittel: **Varmestart** (engelsk: WarmStart). «Eberspächer» og «EasyStart» er varemerker
 og brukes ikke i appnavn eller ikon, bare i beskrivende tekst («Fungerer med EasyStart GSM»).
 
-Versjon 1.5 · 8. desember 2026 · Expo SDK 58 · Kun lokal lagring · 8 språk
+Versjon 1.5.1 · 8. desember 2026 · Expo SDK 58 · Kun lokal lagring · 8 språk
 Endringer fra 1.0 er merket **[1.1]**, fra 1.1 **[1.2]**, fra 1.2 **[1.3]**, fra 1.3 **[1.4]**, fra 1.4 **[1.5]**; alle er oppsummert i `REVIEW.md`.
 **[1.5]** bygger på brukerens egen manual (versjon 11/2015) og målinger på brukerens enhet. Se §16.
 
@@ -162,14 +162,24 @@ STATUS → Heater: Stopped
          Temperature: 0.0C
          Battery voltage: 12.71V
 TEMP   → Temperature: 0.0C
+START1907 → Message Executed: START1907 (Time is now 19:02. Starting at 19:07.)
+            Temperature: 24.0C
+STOP   → Message Executed: STOP
 ```
 
-Appen parser linjene til tilstand (Stopped eller gående), temperatur og batterispenning. Spenningen
+STATUS og TEMP svarer alltid. START, STOP og STARTXXXX svarer bare når kvittering er PÅ
+(`1234ASPONSE:ON`). Den var AV på brukerens enhet. **Appen slår den på i oppsettet** (ett valg i
+trinn 3) og viser en rad i Innstillinger som forklarer det. **[1.5.1]** Programmeringskommandoer gir
+ingen svar.
+
+Appen parser linjene til tilstand, temperatur og batterispenning. Spenningen
 vises på Hjem og gir en advarsel når den er lav (terskelen er et utkast, 11,8 V, og må kalibreres).
-`SERVICE` viser feilkoder og inn-/utganger, og `CLEAR` sletter feilkoder (Avansert).
-- Android Pro: svaret leses automatisk, og etter START, STOP og STARTXXXX sender appen selv en
-  `STATUS` etter noen sekunder for å bekrefte, siden modulen ikke svarte på selve kommandoen i
-  målingene. Status blir «bekreftet».
+Kvitteringen oppgir **modulens klokke**. Appen viser den på Hjem og advarer når den avviker fra
+telefonen med to minutter eller mer, siden en feil klokke gir feil starttid. I testen var klokken
+nøyaktig. `SERVICE` viser feilkoder og inn-/utganger, og `CLEAR` sletter feilkoder (Avansert).
+- Android Pro: svaret leses automatisk. Med kvittering PÅ bekrefter `Message Executed: …` status
+  umiddelbart. Er kvittering AV, sender appen selv en `STATUS` etter noen sekunder (valg, på som
+  standard) og foreslår å slå på kvittering. Status blir «bekreftet». **[1.5.1]**
 - iPhone: standard er «Svaret kommer i Meldinger» med knapp som åpner tråden. Med innstillingen
   **Les svar fra modulen** på, viser appen oppskriften for én Kortkommando-automasjon: utløser
   «Melding fra +47 …» → handling «Åpne URL `varmestart://reply?text=[Meldingstekst]`» (Kjør
@@ -182,7 +192,7 @@ vises på Hjem og gir en advarsel når den er lav (terskelen er et utkast, 11,8 
 
 Statuskortet viser alltid «Sist bekreftet {når}» der appen kan lese svar, ellers «Sist sendt
 {når}», slik at en modul som har sluttet å svare (utløpt SIM, manglende saldo) oppdages.
-«Heater: Running» er et antatt ord. Bare «Stopped» er målt (§15).
+«Heater: Running» er et antatt ord. Bare «Stopped» er målt i STATUS (§15).
 
 ### 3.6 Teller på låseskjerm og klokke (F14) **[1.5]**
 Brukerens ønske: et varsel på klokken som teller hvor lenge varmeren har stått på. Det fjernes når
@@ -282,7 +292,8 @@ utvidbar «Hvorfor åpnes Meldinger?» med forklaringen inne i arket. **[1.1]**
 | Modus | iPhone | Android (Play) | Android Pro (APK) | Trykk for Start | Faste dager uten trykk |
 |---|---|---|---|---|---|
 | Via Meldinger (`expo-sms`) | Standard | Standard | Valgfritt | 1 i appen + 1 i Meldinger | Nei |
-| Direkte (egen Expo-modul) | Umulig | Ikke tillatt av Play | Standard | 1 + bekreftelse (kan slås av) | Ja, eksakt alarm |
+| Direkte (egen Expo-modul) | Umulig | Krever godkjent erklæring hos Play (utfallet er ukjent), ellers ikke | Standard | 1 + bekreftelse (kan slås av) | Ja, eksakt alarm |
+| Snarvei (Kortkommandoer startet fra appen) **[1.5.1]** | Foreslått, må testes | – | – | 1, uten Send i Meldinger | Via automasjon |
 | Automasjon (Kortkommandoer) | Per plan | – | – | – | Ja, etter oppsett; iOS kan likevel spørre på enkelte versjoner |
 | Påminnelse + morgen-reserve | Alltid | Alltid | Fallback | – | Nei (1 trykk kvelden før) |
 
@@ -299,6 +310,13 @@ utvidbar «Hvorfor åpnes Meldinger?» med forklaringen inne i arket. **[1.1]**
   Oppskriften er en egen skjerm med trinn, utregnede dager (forskjøvet én dag bakover når
   sendingen skjer kvelden før og kveldstiden ligger før starttiden), klokkeslett, tekst og nummer
   med kopier-knapper, og knappen «Jeg har laget automasjonen» som setter flagget.
+- **Google Play og SEND_SMS [1.5.1]:** Android tillater direkte sending. Play krever søknad (Permissions
+  Declaration Form) og godkjenner case for case; «device automation» er en godkjent kategori (Tasker, 2019),
+  men fjernstyring av én varmer passer ikke klart. Planen er å søke for butikk-bygget og falle tilbake til
+  Via Meldinger ved avslag (research 02 §2). Fra Android 15 må brukeren «tillate begrensede innstillinger»
+  for en APK utenfor Play.
+- **Snarvei-modus på iPhone [1.5.1]:** appen starter én lagret snarvei med `shortcuts://run-shortcut`,
+  og «Send melding» uten «Vis når den kjøres» sender uten trykk. Ikke testet på enhet (research 02 §3b).
 - Direkte-modus bruker `SmsManager.createForSubscriptionId` på dual-SIM og spør hvilket SIM
   som skal brukes første gang.
 - Direkte-modus krever «Alarmer og påminnelser» (Android 14+). Appen sjekker
@@ -403,9 +421,10 @@ overstyrer antakelsen.
 
 ### 6.7 Tid og tidssone
 Avreise lagres som lokal klokketid. Forekomster regnes ut i telefonens tidssone med
-`date-fns-tz`. DST: starttid natt til siste søndag i mars/oktober regnes i lokal tid. Modulens
-klokkekilde er ukjent (manualen sier ingenting; brukeren aner ikke). STARTXXXX-kvitteringen
-oppgir aktuell tid, som lar appen oppdage avvik når kvittering er på (research 01). **[1.5]** Tidssonebytte
+`date-fns-tz`. DST: starttid natt til siste søndag i mars/oktober regnes i lokal tid. Modulens klokke var riktig
+i testen (`Time is now 19:02` klokken 19:02), men kilden er ikke dokumentert. STARTXXXX-kvitteringen
+oppgir modulens tid, og appen sammenligner den med telefonen og advarer ved to minutters avvik.
+Det fanger også sommertidsfeil. **[1.5.1]** Tidssonebytte
 på telefonen gir hint på Hjem («Du er i en annen tidssone enn bilen?»); lås i fase 2.
 
 ---
@@ -471,6 +490,7 @@ export const easystartGsm: CommandProfile = {
   replyParsers: [                                            // målt på brukerens enhet 8. des 2026
     { id: 'status',  re: /Heater:\s*(\w+)[\s\S]*?Aux output:\s*(\w+)[\s\S]*?Temperature:\s*(-?[\d.]+)C[\s\S]*?Battery voltage:\s*([\d.]+)V/i },
     { id: 'temp',    re: /^Temperature:\s*(-?[\d.]+)C$/im },
+    { id: 'executed', re: /Message Executed:\s*(\w+)(?:\s*\(Time is now (\d\d:\d\d)\.\s*Starting at (\d\d:\d\d)\.\))?/i },   // kvittering PÅ
     { id: 'unknown', re: /Unknown Message!/i },
   ],
 };
@@ -618,7 +638,8 @@ export default ({ config }) => ({
 | Telleren går, men varmeren er slått av for hånd i bilen | Brukeren sveiper varselet bort; en STATUS «Stopped» avslutter telleren **[1.5]** |
 | Kontinuerlig drift (`TIMER1:000`) | Advarsel før sending, telleren viser bare tid gått, STOP avslutter **[1.5]** |
 | Lav batterispenning i STATUS | Advarsel på Hjem; manualen anbefaler å kjøre bilen like lenge som varmeren har gått **[1.5]** |
-| START0830 gir ingen kvittering | Appen foreslår `1234ASPONSE:ON` (manualens stavemåte) og sender STATUS for å bekrefte **[1.5]** |
+| START eller STOP gir ingen kvittering | Kvittering er AV (var det på brukerens enhet). Appen slår den på med `1234ASPONSE:ON`, og sender ellers STATUS for å bekrefte **[1.5.1]** |
+| Modulens klokke avviker fra telefonen | Hjem viser «Modulens klokke 19:02» og en advarsel ved to minutters avvik, siden forhåndsprogrammert start går etter modulens klokke **[1.5.1]** |
 | To blink etter nytt SIM-kort | Feilsøking: modulen er 2G, kortet må ha 2G-tilgang (Telenor til 31.12.2027, Telia stengt) **[1.5]** |
 | Raske blink (blokkert) | Feilsøking: hold knappen inne i 3 sekunder, ellers verksted **[1.5]** |
 | Varmeren brukes i garasje eller på bensinstasjon | Advarsel ved første start: «Ikke bruk varmeren i garasje eller på bensinstasjon» **[1.5]** |
@@ -666,7 +687,9 @@ export default ({ config }) => ({
 ## 15. Åpne spørsmål og svar **[1.5]**
 
 Besvart av brukeren 8. desember 2026:
-- Svar på STATUS og TEMP er målt (§3.5). Feilskrevet kommando gir `Unknown Message!`.
+- Svar på STATUS, TEMP, START1907 og STOP er målt (§3.5). Feilskrevet kommando gir `Unknown Message!`.
+- Kvittering var AV, og `1234ASPONSE:ON` slo den på. Stavemåten `ASPONSE` er riktig.
+- Modulens klokke var riktig. Temperaturføler virker (24,0 grader).
 - Dual-SIM på Android: nei.
 - Butikk: ja, iPhone og Android, bygges fra VS Code med Expo når MVP er ferdig.
 - Kjøretid: standard 60 minutter, 001–999, 000 er kontinuerlig (manualen: `1234TIMER1:XXX`).
@@ -674,15 +697,13 @@ Besvart av brukeren 8. desember 2026:
 - Appnavn: kommer tilbake til. Varmestart er arbeidstittel.
 
 Fortsatt åpent, testes på enheten (research 01):
-1. **Kvittering.** Manualen skriver `1234ASPONSE:ON` (fabrikk ON). Du sendte `1234ARESPONSE:ON` og fikk
-   ingen svar, og START0830 ga ingen svar. Send `1234ASPONSE:ON` slik det står, og så `START` utenfor
-   garasje. Hvilken tekst kommer?
-2. **Klokke.** Send `START` om tre minutter (klokken nå pluss tre) og se om varmeren starter da.
-   Kvitteringen skal oppgi starttid og aktuell tid.
-3. **STATUS under gange.** Hva står i `Heater:` mens varmeren går? Og `Temperature: 0.0C`: er det en føler?
-4. **Kjøretid.** Send `1234TIMER1:030`, og les STATUS. Virker kommandoen med tre sifre?
-5. **Negative temperaturalarmer.** Godtar `LOTEMP` en verdi under 0?
+1. **STATUS under gange.** Hva står i `Heater:` mens varmeren går?
+2. **Kjøretid.** Send `1234TIMER1:030`, og les STATUS. Virker kommandoen med tre sifre?
+3. **START uten klokkeslett.** Er svaret `Message Executed: START`? Har STOP-svaret en temperaturlinje?
+4. **Negative temperaturalarmer.** Godtar `LOTEMP` en verdi under 0?
+5. **Klokkekilde.** Nett eller intern? Hva skjer ved sommertid? Appens avviksvarsel fanger det.
 6. **Klokketeller.** Hvilken klokke har brukeren (Apple Watch med iOS 18 eller nyere, eller Wear OS)?
+7. **Varmertype.** Hydronic II, II C, MII og LII støtter ikke ventilasjon (SUMMER).
 
 ---
 
@@ -699,7 +720,9 @@ Brukerens manual (versjon 11/2015) og målingene 8. desember 2026 rettet disse a
 | `STATUS` gir feilkoder | `STATUS` gir driftstilstand og batterispenning. Feilkoder kommer med `SERVICE` |
 | Ett blink i sekundet betyr klar | Ett blink hvert 2. sekund er klar. Ett blink i sekundet betyr forhåndsprogrammert start |
 | Temperaturalarm med `LOTEMP:-5` | To sifre, `05`. Negative verdier er ikke omtalt. Alarmnumre med `NBANK` |
-| `1234ASPONSE` er en feilskrift av noen | Manualen trykker `ASPONSE`. Det brukeren sendte, `ARESPONSE`, ga ingen respons |
+| `1234ASPONSE` er en feilskrift av noen | Manualen trykker `ASPONSE`, og det er riktig. `ARESPONSE` ga ingen respons |
+| Kvittering er PÅ fra fabrikk | På brukerens enhet var den AV. Etter `1234ASPONSE:ON` svarer modulen `Message Executed: …` |
+| Modulens klokke er ukjent | Riktig i testen. Kvitteringen oppgir modulens tid |
 | Modulen er 2G/4G | Brukerens modul er en ren 2G-modul (Quectel GC10) med firmware 10.3.0 og K-Line |
 
 Konsekvenser for designet: ny telling i F14, feilsøking i F15, batterispenning på Hjem, kjøretid som

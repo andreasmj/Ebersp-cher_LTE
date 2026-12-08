@@ -57,7 +57,9 @@
     "runsUntil": "Läuft bis {time}",
     "rearmPending": "{command} wird {when} erneut gesendet",
     "battery": "Batterie {volt} V",
-    "batteryLow": "Batterie schwach"
+    "batteryLow": "Batterie schwach",
+    "moduleClock": "Uhr des Moduls {time}",
+    "clockDrift": "Weicht {min} Min vom Telefon ab."
   },
   "sheet": {
     "title": "SMS senden",
@@ -249,7 +251,8 @@
     "live": "Zähler auf Sperrbildschirm und Uhr anzeigen",
     "liveHelp": "iPhone: Live-Aktivität, ab iOS 18 auch auf der Apple Watch. Android: Mitteilung mit Zähler.",
     "autoStatus": "Automatisch mit STATUS bestätigen",
-    "autoStatusHelp": "Das Modul antwortet nicht immer auf START und STOP. Die App sendet nach einigen Sekunden STATUS."
+    "autoStatusHelp": "Ist die Bestätigung aus, antwortet das Modul nicht auf START und STOP. Die App sendet dann nach einigen Sekunden STATUS.",
+    "ackHelp": "Ohne Bestätigung antwortet das Modul nicht auf START und STOP. STATUS und TEMP antworten immer."
   },
   "onboarding": {
     "welcome": {
@@ -270,7 +273,8 @@
     "test": {
       "title": "Verbindung testen",
       "body": "Sende STATUS an das Modul und prüfe, ob es in Nachrichten antwortet. Das Modul ist 2G, die Karte braucht also 2G-Zugang.",
-      "cta": "STATUS senden"
+      "cta": "STATUS senden",
+      "ack": "Bestätigung einschalten (ASPONSE)"
     },
     "done": {
       "title": "Fertig!",

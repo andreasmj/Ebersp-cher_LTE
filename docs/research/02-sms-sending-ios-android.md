@@ -1,8 +1,14 @@
 # Hvordan appen kan sende SMS på iPhone og Android
 
-Konklusjon først: **iOS tillater aldri at en app sender SMS uten at brukeren trykker «Send» i
-Meldinger.** Android kan sende direkte, men Google Play godtar ikke SEND_SMS-tillatelsen for
-vår type app. Designet må derfor ha tre sendemoduser og velge riktig per plattform og distribusjon.
+Konklusjon først (rettet 8. desember 2026 etter spørsmål fra brukeren): **ingen av plattformene
+forbyr direkte sending i seg selv, men begge har en port.**
+- **iPhone:** en app kan ikke sende SMS selv. Apple krever at brukeren trykker «Send». Apples egen
+  Kortkommandoer-app kan derimot sende uten trykk når «Vis når den kjøres» er slått av i handlingen
+  «Send melding». En app kan starte en slik snarvei (se §3b). Det er den eneste veien til direkte sending på iPhone.
+- **Android:** operativsystemet tillater direkte sending (`SmsManager` med `SEND_SMS`). Begrensningen er
+  Google Plays regler for SMS-tillatelser, ikke Android. Se §2.
+Tidligere formulering «Google Play godtar ikke SEND_SMS» var for kategorisk. Rett er at Play krever
+søknad og godkjenner case for case.
 
 ## 1. Komponer-modus (begge plattformer, butikk-vennlig) – STANDARD
 
@@ -25,10 +31,19 @@ vår type app. Designet må derfor ha tre sendemoduser og velge riktig per platt
   «Alarmer og påminnelser» (`canScheduleExactAlarms()` → åpne innstilling).
   `USE_EXACT_ALARM` er forbeholdt klokke-/kalenderapper og kan ikke brukes.
 - Lese svar-SMS fra enheten (`RECEIVE_SMS`) gir status/temperatur rett i appen.
-- Google Play: SMS-tillatelser er begrenset til få unntak (standard SMS-app, nødvarsling,
-  finansielle transaksjoner, osv.). «Device automation»/«initiate a text message» er
-  rapportert som IKKE godkjent. Derfor: Direkte-modus kun i bygg distribuert som APK via
-  EAS internal distribution (sideload). Butikk-bygget har ingen SMS-tillatelser i manifestet.
+- **Google Play:** SMS-tillatelser er begrenset til standard SMS-, telefon- og assistentapper, pluss
+  unntak som Google vurderer case for case via erklæringen «Permissions Declaration Form» i Play
+  Console. Unntakene omfatter blant annet backup, anrops-ID, synk mellom enheter, SMS-baserte
+  finanstjenester, nødvarsling og **«device automation»** (apper som automatiserer handlinger over
+  flere deler av systemet etter brukerens egne triggere). Tasker ble godkjent i denne kategorien i 2019.
+  En app som bare fjernstyrer én varmer passer ikke klart i noen av dem. Jeg fant ingen kilde som
+  bekrefter eller avviser akkurat dette, så utfallet av en søknad er ukjent. Nye bruksområder søkes
+  om i et eget skjema.
+- **Plan:** send inn erklæringen for butikk-bygget og beskriv bruken som fjernstyring av en tilkoblet
+  enhet. Blir den avvist, brukes Via Meldinger. Butikk-bygget har da fortsatt ingen SMS-tillatelser.
+- **APK utenfor Play (Pro):** fra Android 15 regnes SMS-tillatelse som begrenset for apper som er
+  installert utenfor en appbutikk. Brukeren må åpne Appinfo, velge «Tillat begrensede innstillinger» og
+  så gi SMS-tillatelse. Det må forklares i appen (kilde: omtale av Android 15, ikke Googles egen side).
 - Eksisterende pakker (`expo-sms-manager`, `react-native-background-sms`,
   `react-native-get-sms-android`) er små og lite vedlikeholdt. Egen modul (~150 linjer Kotlin)
   er tryggere og lar oss eie planleggingen.
@@ -55,6 +70,20 @@ vår type app. Designet må derfor ha tre sendemoduser og velge riktig per platt
 - Fase 2: `expo-app-intents` (0.5.x, alpha, krever iOS 16.4+) tar imot svarteksten uten å åpne
   appen, og lar Siri/Kortkommandoer spørre appen «hva skal sendes nå?» slik at én automasjon
   dekker alle planer.
+
+## 3b. Snarvei-modus (iOS) – direkte sending fra appen, foreslått
+
+Idé, ikke testet på enhet: appen starter én ferdig lagd snarvei i Kortkommandoer med
+`shortcuts://run-shortcut?name=Varmestart&input=text&text=START` (URL-skjemaet er dokumentert av Apple,
+og støtter x-success for retur til appen). Snarveien har én handling, «Send melding» med
+«Snarveiinndata» som tekst til modulens nummer og «Vis når den kjøres» av. Apples hjelpeside sier at
+akkurat denne bryteren fjerner kravet om å trykke Send for tekstmeldinger.
+- Resultat hvis det virker: Start er ett trykk i appen, uten Send i Meldinger. Kortkommandoer vises
+  et øyeblikk. Samme snarvei dekker alle kommandoer, siden teksten sendes som inndata.
+- Må verifiseres på enhet: at «Send melding» kjører uten bekreftelse når snarveien startes fra en
+  app (Apple nevner at enkelte utløsere ikke kan kjøre uten tilsyn), hva som skjer første gang
+  (tillatelse til å sende), at x-success bringer brukeren tilbake, og om det virker fra Siri og Apple Watch.
+- Oppsettet er ett engangsarbeid med kopier-knapper, lik oppskriftsskjermen i mockupen.
 
 ## 4. Påminnelses-modus (begge plattformer, fallback) – alltid aktiv
 
@@ -100,6 +129,11 @@ er bare rapportert av tredjepart og må verifiseres i docs.expo.dev-tabellen: iO
 ved prosjektstart.
 
 ## Kilder
+
+- Play Console Help: Use of SMS or Call Log permission groups (support.google.com/googleplay/android-developer/answer/10208820)
+- 9to5Google 2018 og Android Authority: Tasker-godkjenning i kategorien device automation
+- Apple Støtte, Kortkommandoer: «Send melding» og «Vis når den kjøres» (support.apple.com/guide/shortcuts)
+- Android Authority og 9to5Google: begrensede innstillinger for apper utenfor appbutikk (Android 13 og 15)
 
 - docs.expo.dev/versions/latest/sdk/sms – expo-sms API og begrensninger
 - docs.expo.dev/versions/latest/sdk/background-task – 15 min minimum (Android), systemstyrt (iOS)

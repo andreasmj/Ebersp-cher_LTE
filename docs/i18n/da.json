@@ -57,7 +57,9 @@
     "runsUntil": "Kører til {time}",
     "rearmPending": "{command} sendes igen {when}",
     "battery": "Batteri {volt} V",
-    "batteryLow": "Lavt batteri"
+    "batteryLow": "Lavt batteri",
+    "moduleClock": "Modulets ur {time}",
+    "clockDrift": "Afviger {min} min fra telefonen."
   },
   "sheet": {
     "title": "Send SMS",
@@ -249,7 +251,8 @@
     "live": "Vis tæller på låseskærm og ur",
     "liveHelp": "iPhone: Live Activity, vises på Apple Watch fra iOS 18. Android: notifikation med tæller.",
     "autoStatus": "Bekræft automatisk med STATUS",
-    "autoStatusHelp": "Modulet svarer ikke altid på START og STOP. Appen sender STATUS efter nogle sekunder."
+    "autoStatusHelp": "Når kvittering er slået fra, svarer modulet ikke på START og STOP. Appen sender så STATUS efter nogle sekunder.",
+    "ackHelp": "Uden kvittering svarer modulet ikke på START og STOP. STATUS og TEMP svarer altid."
   },
   "onboarding": {
     "welcome": {
@@ -270,7 +273,8 @@
     "test": {
       "title": "Test forbindelsen",
       "body": "Send STATUS til modulet, og se at det svarer i Beskeder. Modulet er 2G, så kortet skal have 2G-adgang.",
-      "cta": "Send STATUS"
+      "cta": "Send STATUS",
+      "ack": "Slå kvittering til (ASPONSE)"
     },
     "done": {
       "title": "Klar!",

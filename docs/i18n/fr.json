@@ -57,7 +57,9 @@
     "runsUntil": "Fonctionne jusqu’à {time}",
     "rearmPending": "{command} est renvoyé {when}",
     "battery": "Batterie {volt} V",
-    "batteryLow": "Batterie faible"
+    "batteryLow": "Batterie faible",
+    "moduleClock": "Horloge du module {time}",
+    "clockDrift": "Écart de {min} min avec le téléphone."
   },
   "sheet": {
     "title": "Envoyer un SMS",
@@ -249,7 +251,8 @@
     "live": "Afficher le compteur sur l’écran verrouillé et la montre",
     "liveHelp": "iPhone : Live Activity, visible sur l’Apple Watch à partir d’iOS 18. Android : notification avec compteur.",
     "autoStatus": "Confirmer automatiquement avec STATUS",
-    "autoStatusHelp": "Le module ne répond pas toujours à START et STOP. L’app envoie STATUS quelques secondes plus tard."
+    "autoStatusHelp": "Quand la confirmation est désactivée, le module ne répond pas à START et STOP. L’app envoie alors STATUS quelques secondes plus tard.",
+    "ackHelp": "Sans confirmation, le module ne répond pas à START et STOP. STATUS et TEMP répondent toujours."
   },
   "onboarding": {
     "welcome": {
@@ -270,7 +273,8 @@
     "test": {
       "title": "Tester la connexion",
       "body": "Envoyez STATUS au module et vérifiez qu’il répond dans Messages. Le module est 2G, la carte doit donc avoir accès à la 2G.",
-      "cta": "Envoyer STATUS"
+      "cta": "Envoyer STATUS",
+      "ack": "Activer la confirmation (ASPONSE)"
     },
     "done": {
       "title": "Prêt !",

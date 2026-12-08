@@ -57,7 +57,9 @@
     "runsUntil": "Runs until {time}",
     "rearmPending": "{command} is sent again {when}",
     "battery": "Battery {volt} V",
-    "batteryLow": "Low battery"
+    "batteryLow": "Low battery",
+    "moduleClock": "Module clock {time}",
+    "clockDrift": "Differs from the phone by {min} min."
   },
   "sheet": {
     "title": "Send SMS",
@@ -249,7 +251,8 @@
     "live": "Show timer on lock screen and watch",
     "liveHelp": "iPhone: Live Activity, shown on Apple Watch from iOS 18. Android: notification with a timer.",
     "autoStatus": "Confirm automatically with STATUS",
-    "autoStatusHelp": "The module does not always reply to START and STOP. The app sends STATUS a few seconds later."
+    "autoStatusHelp": "When confirmations are off, the module does not reply to START and STOP. The app then sends STATUS a few seconds later.",
+    "ackHelp": "Without confirmations the module does not reply to START and STOP. STATUS and TEMP always reply."
   },
   "onboarding": {
     "welcome": {
@@ -270,7 +273,8 @@
     "test": {
       "title": "Test the connection",
       "body": "Send STATUS to the module and check that it replies in Messages. The module is 2G, so the card needs 2G access.",
-      "cta": "Send STATUS"
+      "cta": "Send STATUS",
+      "ack": "Turn on confirmations (ASPONSE)"
     },
     "done": {
       "title": "Ready!",
