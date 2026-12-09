@@ -3,9 +3,10 @@
 Arbeidstittel: **Varmestart** (engelsk: WarmStart). «Eberspächer» og «EasyStart» er varemerker
 og brukes ikke i appnavn eller ikon, bare i beskrivende tekst («Fungerer med EasyStart GSM»).
 
-Versjon 1.5.1 · 8. desember 2026 · Expo SDK 58 · Kun lokal lagring · 8 språk
+Versjon 1.6 · 9. desember 2026 · Expo SDK 58 · Kun lokal lagring · 8 språk
 Endringer fra 1.0 er merket **[1.1]**, fra 1.1 **[1.2]**, fra 1.2 **[1.3]**, fra 1.3 **[1.4]**, fra 1.4 **[1.5]**; alle er oppsummert i `REVIEW.md`.
 **[1.5]** bygger på brukerens egen manual (versjon 11/2015) og målinger på brukerens enhet. Se §16.
+**[1.6]** er første kjørbare MVP i `varmestart/`. Se §17 for hva som er bygget og hva som er utsatt.
 
 ---
 
@@ -490,7 +491,7 @@ export const easystartGsm: CommandProfile = {
   replyParsers: [                                            // målt på brukerens enhet 8. des 2026
     { id: 'status',  re: /Heater:\s*(\w+)[\s\S]*?Aux output:\s*(\w+)[\s\S]*?Temperature:\s*(-?[\d.]+)C[\s\S]*?Battery voltage:\s*([\d.]+)V/i },
     { id: 'temp',    re: /^Temperature:\s*(-?[\d.]+)C$/im },
-    { id: 'executed', re: /Message Executed:\s*(\w+)(?:\s*\(Time is now (\d\d:\d\d)\.\s*Starting at (\d\d:\d\d)\.\))?/i },   // kvittering PÅ
+    { id: 'executed', re: /Message Executed:\s*(\w+)(?:\s*\((\d+)m\))?(?:\s*\(Time is now (\d\d:\d\d)\.\s*Starting at (\d\d:\d\d)\.\))?/i },   // kvittering PÅ
     { id: 'unknown', re: /Unknown Message!/i },
   ],
 };
@@ -699,7 +700,7 @@ Besvart av brukeren 8. desember 2026:
 Fortsatt åpent, testes på enheten (research 01):
 1. **STATUS under gange.** Hva står i `Heater:` mens varmeren går?
 2. **Kjøretid.** Send `1234TIMER1:030`, og les STATUS. Virker kommandoen med tre sifre?
-3. **START uten klokkeslett.** Er svaret `Message Executed: START`? Har STOP-svaret en temperaturlinje?
+3. **START uten klokkeslett.** Målt: `Message Executed: START (60m)` + temperaturlinje (60m = kjøretiden). Har STOP-svaret en temperaturlinje? **[1.6]**
 4. **Negative temperaturalarmer.** Godtar `LOTEMP` en verdi under 0?
 5. **Klokkekilde.** Nett eller intern? Hva skjer ved sommertid? Appens avviksvarsel fanger det.
 6. **Klokketeller.** Hvilken klokke har brukeren (Apple Watch med iOS 18 eller nyere, eller Wear OS)?
@@ -727,3 +728,39 @@ Brukerens manual (versjon 11/2015) og målingene 8. desember 2026 rettet disse a
 
 Konsekvenser for designet: ny telling i F14, feilsøking i F15, batterispenning på Hjem, kjøretid som
 modulinnstilling, ACCLIM som valgfri funksjon, og en sikkerhetsmerknad om at modulnummeret er et passord.
+
+---
+
+## 17. MVP-status (v1.6) **[1.6]**
+
+Første kjørbare app ligger i `varmestart/` (Expo SDK 58, Expo Router, TypeScript). Målet er «best mulig app med
+minst mulig fuzz», klar til å testes på telefon.
+
+**Bygget**
+- **Hjem:** Start, Stopp, Temperatur, Status (alle åpner Meldinger med kommandoen ferdig utfylt), status-pille
+  (antatt ut fra det som er sendt), neste planlagte start med «Send nå» når sendetiden har kommet, «Hopp over».
+- **Faste dager:** alarmer med avreisetid, forvarming (10–60 min), ukedager. Ingen dager valgt = én gang.
+  Motoren er den samme som i §6 (kveldstid, 23 t 30-vindu, ett slot i modulen, hopp over, 14 dagers horisont).
+- **Påminnelse kvelden før (lokalt varsel):** «Husk å sende planlagt oppvarming kl. 06:30 til bilen». Trykk åpner
+  Meldinger med `START0630` utfylt, og varselet fjernes. Morgen-reserve ved starttid hvis påminnelsen ble oversett.
+  Sendt forekomst mister begge varslene. Fornyelsesvarsel dag 13.
+- **Varsel når varmeren starter** (F14, forenklet): «Varmeren startet kl. 06:30 · slår seg av ca. 07:30». Ligger i
+  varselsenteret og speiles til klokken, kan sveipes bort og fjernes ved STOP. Ingen levende teller (se under).
+- **Innstillinger:** land + modulens nummer (eneste krav), kjøretøynavn, kveldstid, standard forvarming, kjøretid
+  (`TIMER1`) og kvittering (`ASPONSE:ON`) som SMS til modulen, PIN, språk (8 + «følg telefonen»), slett alle data.
+- **Lagring:** kun på telefonen (`expo-sqlite/kv-store`). Ingen konto, ingen server, ingen sporing.
+- **Test:** 49 enhetstester (motor, varselplan, lager), `tsc`, bundling for iOS, Android og web, og en Playwright-røyktest
+  av alle skjermer i alle 8 språk.
+
+**Bevisst utsatt (fase 1b og senere)**
+- Levende teller på låseskjerm og klokke (iOS Live Activity, Android kronometer). Krever native kode.
+- Android Pro APK (direkte sending), iOS Kortkommando-automasjon, lesing av svar fra modulen.
+- Planlegg-fanen (én-gangs-planen er en alarm uten dager), logg-skjerm, eksport, onboarding i flere trinn,
+  autoriserte numre (ACCLIM), temperaturalarm, feilsøkingsside.
+- Eksakte Android-alarmer (`SCHEDULE_EXACT_ALARM`). Uten dem kan et varsel komme noen minutter sent.
+- Tidssensitiv varsling på iOS (krever en egen entitlement).
+
+**Må verifiseres på enhet**
+1. At trykk på påminnelsen åpner Meldinger med riktig tekst ved kaldstart på både iPhone og Android.
+2. Android gir aldri svar fra meldingsappen, så appen spør «Sendte du meldingen?» etter retur.
+3. At varsler leveres presist nok kvelden før med Android-batterioptimalisering på.

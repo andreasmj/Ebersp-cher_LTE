@@ -63,7 +63,7 @@ async()=>{const [c,p]=await ctx({width:1280,height:900},'nb','androidPro');
 async()=>{const [c,p]=await ctx({width:1280,height:900},'nb','androidPro');
  await p.click('.bigbtn');await p.waitForTimeout(200);await p.click('.sheet .primary');await p.waitForTimeout(4200);
  const ev=await p.$$eval('.event code',e=>e.map(x=>x.textContent));
- ok('ack ON: START is confirmed by «Message Executed: START» (no extra STATUS)',ev.some(x=>/Message Executed: START$/.test(x))&&ev.filter(x=>x==='STATUS').length===0,ev.join('|').slice(0,200));
+ ok('ack ON: START is confirmed by «Message Executed: START» (no extra STATUS)',ev.some(x=>/Message Executed: START \(\d+m\)/.test(x))&&ev.filter(x=>x==='STATUS').length===0,ev.join('|').slice(0,200));
  ok('status becomes bekreftet from the confirmation',/bekreftet/.test(await p.$eval('.phone-head .badge',e=>e.textContent)));
  ok('no invented reply texts',!ev.some(x=>/Heater started|Start \d\d:\d\d set/.test(x)));
  await c.close();},
@@ -80,7 +80,7 @@ async()=>{const [c,p]=await ctx({width:1280,height:900},'nb','androidPro');
  ok('ack switched off via ASPONSE:OFF',/ASPONSE:OFF/.test(await p.$eval('#screen',e=>e.textContent)));
  await p.click('#tabbar button:nth-child(1)');await p.click('.bigbtn');await p.waitForTimeout(200);await p.click('.sheet .primary');await p.waitForTimeout(5200);
  const ev=await p.$$eval('.event code',e=>e.map(x=>x.textContent));
- ok('ack OFF: app sends STATUS itself and gets Heater: Running',ev.filter(x=>x==='STATUS').length===1&&ev.some(x=>/Heater: Running/.test(x))&&!ev.some(x=>/Message Executed: START$/.test(x)),ev.join('|').slice(0,240));
+ ok('ack OFF: app sends STATUS itself and gets Heater: Running',ev.filter(x=>x==='STATUS').length===1&&ev.some(x=>/Heater: Running/.test(x))&&!ev.some(x=>/Message Executed: START \(\d+m\)/.test(x)),ev.join('|').slice(0,240));
  await c.close();},
 async()=>{const [c,p]=await ctx({width:1280,height:900},'nb','androidPro');
  await p.click('#tabbar button:nth-child(4)');await p.click('button.switch[aria-label="Bekreftelses-SMS fra modulen"]');await p.waitForTimeout(150);await p.click('.sheet .primary');await p.waitForTimeout(2400);

@@ -75,6 +75,7 @@ Koden 1234 står trykt som del av kommandoen. Manualen nevner ingen kommando for
 | `1234ASPONSE:ON` | Ingen svar, men kvitteringene kom etterpå |
 | `START1907` klokken 19:02, kvittering PÅ | `Message Executed: START1907 (Time is now 19:02. Starting at 19:07.)` og `Temperature: 24.0C` |
 | `STOP`, kvittering PÅ | `Message Executed: STOP` |
+| `START`, kvittering PÅ | `Message Executed: START (60m)` og `Temperature: 0.0C`. Tallet i parentes er kjøretiden (TIMER1, standard 60 min) |
 
 Tolkning:
 - **Kvittering var AV på brukerens enhet.** STATUS og TEMP er spørringer og svarer alltid. Etter at
@@ -85,7 +86,8 @@ Tolkning:
 - **Temperaturføler virker.** 24,0 grader i siste test mot 0,0 grader i en tidligere test. Temperaturen
   følger med i STARTXXXX-kvitteringen. Om STOP-kvitteringen også har en temperaturlinje er ikke notert.
 - STATUS gir batterispenning, som appen kan vise og advare om.
-- Svaret på `START` uten klokkeslett er ikke målt. Antatt `Message Executed: START`.
+- Svaret på `START` er målt: `Message Executed: START (60m)` + temperaturlinje. `60m` er kjøretiden som er lagret i modulen,
+  så appen kan lese kjøretiden ut av kvitteringen. Om STOP-kvitteringen har en temperaturlinje er fortsatt ikke notert.
 
 ## Funksjonsknappen
 

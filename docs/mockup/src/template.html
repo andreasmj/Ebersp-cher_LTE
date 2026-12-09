@@ -804,7 +804,7 @@ function replyText(cmd){const st=effectiveStatus();
   if(cmd==='STOP')return 'Message Executed: STOP';
   const m=cmd.match(/^START(\d\d)(\d\d)$/);
   if(m)return 'Message Executed: '+cmd+' (Time is now '+hm+'. Starting at '+m[1]+':'+m[2]+'.)\nTemperature: 0.0C';
-  if(cmd==='START')return 'Message Executed: START'; // ikke målt, antatt format
+  if(cmd==='START')return 'Message Executed: START ('+S.settings.runtime+'m)\nTemperature: 0.0C'; // målt: «START (60m)» + temperaturlinje, tallet er kjøretiden
   return null; // programmeringskommandoer gir ingen svar
 }
 function autoStatus(){if(S.platform!=='androidPro')return;addLog({dir:'out',cmd:'STATUS',mode:'direct',res:'delivered',confirmed:false});setTimeout(()=>simulateReply('STATUS'),700);render();}

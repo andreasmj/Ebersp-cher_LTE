@@ -1,6 +1,6 @@
 # Varmestart – ny app for Eberspächer EasyStart GSM
 
-Designpakke (fase 0) for en iPhone/Android-app som styrer en Eberspächer-varmer med
+Design og første kjørbare MVP for en iPhone/Android-app som styrer en Eberspächer-varmer med
 EasyStart GSM 2G/4G CAN-modul via SMS. Kun lokal lagring, ingen konto, 8 språk.
 
 | Mappe | Innhold |
@@ -10,6 +10,8 @@ EasyStart GSM 2G/4G CAN-modul via SMS. Kun lokal lagring, ingen konto, 8 språk.
 | `docs/design/ios-kortkommando-guide.md` | Oppskriften appen genererer for automatisk sending på iPhone (Kortkommandoer) |
 | `docs/research/` | Kildenotater: SMS-protokollen til EasyStart GSM og hvordan SMS kan sendes fra Expo på iOS/Android |
 | `docs/i18n/*.json` | Alle tekster i appen på nb, en, de, sv, da, fi, es, fr (én kilde, lik nøkkelstruktur) |
+| `varmestart/` | **Appen** (Expo SDK 58, Expo Router). Se `varmestart/README.md`: kjør, test, bygg |
+| `docs/store/listing.md` | Navnevalg, undertitler og beskrivelser per språk, personvernsvar for butikkene |
 | `docs/mockup/` | Interaktiv mockup. `src/template.html` + `build.mjs` → `index.html` |
 
 Bygg mockupen på nytt etter endringer i språkfiler eller mal:
